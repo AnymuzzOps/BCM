@@ -63,13 +63,18 @@ for (const contact of contacts.filter(({ url }) => url.trim())) {
   const link = document.createElement('a');
   link.className = 'button secondary';
   link.href = contact.url;
+  const glass = document.createElement('span');
+  glass.className = 'glass-mount';
+  glass.dataset.glassHost = '';
+  glass.dataset.glassKind = 'control';
+  glass.setAttribute('aria-hidden', 'true');
   const icon = document.createElementNS(svgNamespace, 'svg');
   const path = document.createElementNS(svgNamespace, 'path');
   icon.setAttribute('aria-hidden', 'true');
   icon.setAttribute('viewBox', '0 0 24 24');
   path.setAttribute('d', contact.icon);
   icon.append(path);
-  link.append(icon, contact.label);
+  link.append(glass, icon, contact.label);
   contactLinks.append(link);
 }
 
@@ -78,20 +83,32 @@ if (contactLinks.childElementCount) {
   document.querySelector('#contact-status').hidden = true;
 }
 
-const navLinks = [...document.querySelectorAll('nav a')];
+const nav = document.querySelector('.header nav');
+const navLinks = [...nav.querySelectorAll('a')];
 const sections = navLinks.map(link => document.querySelector(link.hash));
 const header = document.querySelector('.header');
+let activeLink = nav.querySelector('[aria-current]');
+let sectionThreshold = 0;
+
+function updateIndicator() {
+  if (!activeLink) return;
+  nav.style.setProperty('--nav-x', `${activeLink.offsetLeft}px`);
+  nav.style.setProperty('--nav-width', `${activeLink.offsetWidth}px`);
+  nav.dataset.indicatorReady = '';
+}
 
 function updateNavigation() {
   header.classList.toggle('is-scrolled', window.scrollY > 12);
   const distanceToEnd = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
   const current = window.scrollY > 0 && distanceToEnd < 2
     ? sections.at(-1)
-    : sections.findLast(section => section.getBoundingClientRect().top <= 120) ?? sections[0];
-  for (const link of navLinks) {
-    if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
+    : sections.findLast(section => section.getBoundingClientRect().top <= sectionThreshold) ?? sections[0];
+  const nextLink = navLinks[sections.indexOf(current)];
+  if (activeLink === nextLink) return;
+  activeLink?.removeAttribute('aria-current');
+  activeLink = nextLink;
+  activeLink.setAttribute('aria-current', 'location');
+  updateIndicator();
 }
 
 let scrollFrame;
@@ -99,7 +116,14 @@ window.addEventListener('scroll', () => {
   cancelAnimationFrame(scrollFrame);
   scrollFrame = requestAnimationFrame(updateNavigation);
 }, { passive: true });
-updateNavigation();
+function updateNavLayout() {
+  sectionThreshold = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 2;
+  updateNavigation();
+  updateIndicator();
+}
+
+new ResizeObserver(updateNavLayout).observe(nav);
+updateNavLayout();
 
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const reveal = new IntersectionObserver((entries, observer) => {
@@ -110,4 +134,29 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     }
   }, { threshold: 0.12 });
   document.querySelectorAll('.intro, .service-grid, .project-card, .about, .contact > div').forEach(element => reveal.observe(element));
+}
+
+// Load the optical layer after the static UI can render and accept input.
+function enhanceGlass() {
+  import('./assets/glass.js').catch(() => {
+    // The page's native controls and CSS surfaces already work on their own.
+  });
+}
+
+function scheduleGlass() {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(enhanceGlass, { timeout: 700 });
+  else window.setTimeout(enhanceGlass, 200);
+}
+
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+    const paintObserver = new PerformanceObserver((entries, observer) => {
+      if (!entries.getEntriesByName('first-contentful-paint').length) return;
+      observer.disconnect();
+      scheduleGlass();
+    });
+    paintObserver.observe({ type: 'paint', buffered: true });
+  } else {
+    requestAnimationFrame(() => requestAnimationFrame(scheduleGlass));
+  }
 }
