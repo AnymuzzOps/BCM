@@ -86,32 +86,140 @@ if (contactLinks.childElementCount) {
 }
 
 const nav = document.querySelector('.header nav');
+const indicator = nav.querySelector('.nav-indicator');
 const navLinks = [...nav.querySelectorAll('a')];
 const sections = navLinks.map(link => document.querySelector(link.hash));
 const header = document.querySelector('.header');
 let activeLink = nav.querySelector('[aria-current]');
 let sectionThreshold = 0;
+let gesture;
+let indicatorFrame = 0;
+let suppressPointerClick = false;
+let destination;
+let destinationTimer;
 
 function updateIndicator() {
-  if (!activeLink) return;
+  if (!activeLink || gesture?.dragging) return;
   nav.style.setProperty('--nav-x', `${activeLink.offsetLeft}px`);
   nav.style.setProperty('--nav-width', `${activeLink.offsetWidth}px`);
   nav.dataset.indicatorReady = '';
 }
 
+function selectLink(link) {
+  if (link === activeLink) return;
+  activeLink?.removeAttribute('aria-current');
+  activeLink = link;
+  activeLink.setAttribute('aria-current', 'location');
+  updateIndicator();
+}
+
 function updateNavigation() {
   header.classList.toggle('is-scrolled', window.scrollY > 12);
+  if (gesture?.dragging) return;
   const distanceToEnd = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
   const current = window.scrollY > 0 && distanceToEnd < 2
     ? sections.at(-1)
     : sections.findLast(section => section.getBoundingClientRect().top <= sectionThreshold) ?? sections[0];
   const nextLink = navLinks[sections.indexOf(current)];
-  if (activeLink === nextLink) return;
-  activeLink?.removeAttribute('aria-current');
-  activeLink = nextLink;
-  activeLink.setAttribute('aria-current', 'location');
+  if (destination && destination !== nextLink) return;
+  destination = null;
+  selectLink(nextLink);
+}
+
+function paintDraggedIndicator(time) {
+  indicatorFrame = 0;
+  if (!gesture?.dragging) return;
+  nav.style.setProperty('--nav-x', `${gesture.position}px`);
+  if (time - gesture.lastMeasure >= 65 && indicator.hasAttribute('data-glass-ready')) {
+    gesture.lastMeasure = time;
+    indicator.dispatchEvent(new Event('glass-measure'));
+  }
+}
+
+nav.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || gesture) return;
+  suppressPointerClick = false;
+  if (event.target.closest('a') !== activeLink) return;
+
+  const bounds = indicator.getBoundingClientRect();
+  const start = bounds.left - nav.getBoundingClientRect().left;
+  gesture = {
+    id: event.pointerId, x: event.clientX, y: event.clientY, start,
+    position: start, width: bounds.width, dragging: false, lastMeasure: -Infinity,
+    slots: navLinks.map(link => ({
+      link, center: link.offsetLeft + link.offsetWidth / 2,
+    })),
+  };
+});
+
+function moveIndicator(event) {
+  if (event.pointerId !== gesture?.id) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  if (!gesture.dragging) {
+    if (Math.abs(dy) >= 7 && Math.abs(dy) > Math.abs(dx)) {
+      gesture = null;
+      return;
+    }
+    if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(dy)) return;
+    gesture.dragging = true;
+    suppressPointerClick = true;
+    nav.setPointerCapture(event.pointerId);
+    nav.dataset.indicatorDragging = '';
+    nav.style.setProperty('--nav-width', `${gesture.width}px`);
+  }
+  const half = gesture.width / 2;
+  const center = Math.max(gesture.slots[0].center, Math.min(gesture.slots.at(-1).center, gesture.start + dx + half));
+  gesture.position = center - half;
+  if (!indicatorFrame) indicatorFrame = requestAnimationFrame(paintDraggedIndicator);
+}
+
+function finishIndicator(event, canceled = false) {
+  if (event.pointerId !== gesture?.id) return;
+  const completed = gesture;
+  gesture = null;
+  if (!completed.dragging) return;
+
+  cancelAnimationFrame(indicatorFrame);
+  indicatorFrame = 0;
+  delete nav.dataset.indicatorDragging;
+  if (nav.hasPointerCapture(event.pointerId)) nav.releasePointerCapture(event.pointerId);
+
+  if (!canceled) {
+    const dx = event.clientX - completed.x;
+    const center = completed.start + dx + completed.width / 2;
+    const closest = completed.slots.reduce((best, slot) =>
+      Math.abs(slot.center - center) < Math.abs(best.center - center) ? slot : best);
+    if (closest.link !== activeLink) {
+      destination = closest.link;
+      clearTimeout(destinationTimer);
+      destinationTimer = setTimeout(() => {
+        destination = null;
+        updateNavigation();
+      }, 1100);
+      selectLink(destination);
+      destination.click();
+    }
+  }
+  updateNavigation();
   updateIndicator();
 }
+
+window.addEventListener('pointermove', moveIndicator, { passive: true });
+window.addEventListener('pointerup', event => finishIndicator(event));
+window.addEventListener('pointercancel', event => finishIndicator(event, true));
+nav.addEventListener('lostpointercapture', event => {
+  if (event.target === nav) finishIndicator(event, true);
+});
+nav.addEventListener('click', event => {
+  if (suppressPointerClick && event.detail !== 0) {
+    event.preventDefault();
+    event.stopPropagation();
+    suppressPointerClick = false;
+  } else if (event.isTrusted) {
+    destination = null;
+  }
+}, { capture: true });
 
 let scrollFrame;
 window.addEventListener('scroll', () => {
