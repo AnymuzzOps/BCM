@@ -52,6 +52,12 @@ const opticsByKind = {
     optics: headerOptics,
   },
   control: { material: 'clear', tint: 0.59, blur: 1, optics: controlOptics },
+  indicator: {
+    material: 'clear',
+    tint: 0.18,
+    slack: { x: 128, y: 0, fixedWidth: true },
+    optics: { ...controlOptics, tintColor: '#707070', borderAlpha: 0.24, refraction: 1.15 },
+  },
   panel: { material: 'tinted', optics: panelOptics },
 } as const
 
@@ -62,6 +68,10 @@ const surfaces = [...document.querySelectorAll<HTMLElement>('[data-glass-kind]')
 
 if (root && artwork) {
   header?.addEventListener('glass-follow', () => followGlass(header))
+  const indicator = document.querySelector('.nav-indicator')
+  indicator?.addEventListener('transitionstart', event => {
+    if (event.propertyName === 'transform' || event.propertyName === 'width') followGlass(indicator)
+  })
   for (const surface of surfaces.filter(surface => surface.dataset.glassKind === 'control')) {
     const link = surface.closest('a')
     link?.addEventListener('pointerdown', () => lightGlass(surface), { passive: true })
