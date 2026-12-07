@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 
 import { GlassCard } from './liquid-glass/glass-card'
-import { GlassLayer, type GlassOptics } from './liquid-glass/glass-layer'
+import { followGlass, GlassLayer, lightGlass, type GlassOptics } from './liquid-glass/glass-layer'
 
 const silver = {
   tintColor: '#080808',
@@ -13,35 +13,62 @@ const silver = {
   cursorLight: false,
 } satisfies GlassOptics
 
-const panelOptics = { ...silver, light: 0.32, reflection: 0.48 }
-const headerOptics = { ...silver, borderAlpha: 0.38, refraction: 0.95, light: 0.55, mirror: 0 }
-const controlOptics = { ...silver, borderAlpha: 0.48, refraction: 1.15, light: 0.9, mirror: 0, cursorLight: true }
+const panelOptics = { ...silver, light: 0.2, reflection: 0.28 }
+const headerOptics = {
+  ...silver,
+  bendMode: 'bezel',
+  bendDepth: 0.74,
+  refraction: 2.2,
+  rimShine: 0.45,
+  borderAlpha: 0.25,
+  borderWidth: 0.65,
+  frostMix: 0.75,
+  light: 0.54,
+  mirror: 0,
+  cursorLight: true,
+} satisfies GlassOptics
+const controlOptics = { ...silver, borderAlpha: 0.35, refraction: 1.38, light: 0.82, mirror: 0, cursorLight: true }
 const lensOptics = {
   ...silver,
   bendMode: 'bezel',
-  bendDepth: 0.69,
-  refraction: 2.8,
-  borderAlpha: 0.45,
-  borderWidth: 1.35,
-  rimShine: 0.8,
-  zoom: 1.14,
-  light: 0.72,
-  reflection: 1.2,
+  bendDepth: 0.83,
+  refraction: 3.35,
+  borderAlpha: 0.29,
+  borderWidth: 0.85,
+  rimShine: 0.88,
+  zoom: 1.2,
+  light: 0.58,
+  reflection: 0.82,
   mirror: 0,
-  dark: { tint: 0.16 },
+  dark: { tint: 0.1 },
 } satisfies GlassOptics
 
 const opticsByKind = {
-  header: { material: 'clear', tint: 0.74, blur: 5, optics: headerOptics },
-  control: { material: 'clear', tint: 0.68, blur: 1, optics: controlOptics },
+  header: {
+    material: 'clear',
+    tint: 0.59,
+    blur: 3,
+    slack: { x: 120, y: 144, fixedWidth: true },
+    optics: headerOptics,
+  },
+  control: { material: 'clear', tint: 0.59, blur: 1, optics: controlOptics },
   panel: { material: 'tinted', optics: panelOptics },
 } as const
 
 const root = document.querySelector('#glass-runtime')
 const artwork = document.querySelector('#glass-art')
+const header = document.querySelector('.header')
 const surfaces = [...document.querySelectorAll<HTMLElement>('[data-glass-kind]')]
 
 if (root && artwork) {
+  header?.addEventListener('glass-follow', () => followGlass(header))
+  for (const surface of surfaces.filter(surface => surface.dataset.glassKind === 'control')) {
+    const link = surface.closest('a')
+    link?.addEventListener('pointerdown', () => lightGlass(surface), { passive: true })
+    link?.addEventListener('transitionstart', event => {
+      if (event.target === link && (event.propertyName === 'transform' || event.propertyName === 'scale')) followGlass(surface)
+    })
+  }
   createRoot(root).render(
     <>
       {createPortal(

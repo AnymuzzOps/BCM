@@ -1,3 +1,5 @@
+import { initDraggableHeader } from './header.js';
+
 const projects = [
   {
     name: 'M&R Consultores',
@@ -122,10 +124,15 @@ function updateNavLayout() {
   updateIndicator();
 }
 
+initDraggableHeader();
+header.addEventListener('headergeometrychange', updateNavLayout);
 new ResizeObserver(updateNavLayout).observe(nav);
 updateNavLayout();
 
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
   const reveal = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -134,6 +141,41 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     }
   }, { threshold: 0.12 });
   document.querySelectorAll('.intro, .service-grid, .project-card, .about, .contact > div').forEach(element => reveal.observe(element));
+}
+
+const scene = document.querySelector('.glass-scene');
+if ('IntersectionObserver' in window && scene) {
+  let visible = false;
+  let pointerFrame = 0;
+  let point;
+
+  function resetLight() {
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
+    scene.style.removeProperty('--scene-x');
+    scene.style.removeProperty('--scene-y');
+  }
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    scene.toggleAttribute('data-in-view', visible);
+    if (!visible) resetLight();
+  }).observe(scene);
+
+  scene.addEventListener('pointermove', event => {
+    if (!visible || reducedMotion.matches || !finePointer.matches || event.pointerType !== 'mouse') return;
+    point = { x: event.clientX, y: event.clientY };
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      const bounds = scene.getBoundingClientRect();
+      const offset = (coordinate, start, size) => Math.max(-1, Math.min(1, (coordinate - start) / size * 2 - 1));
+      scene.style.setProperty('--scene-x', `${offset(point.x, bounds.left, bounds.width) * 13}px`);
+      scene.style.setProperty('--scene-y', `${offset(point.y, bounds.top, bounds.height) * 10}px`);
+    });
+  }, { passive: true });
+  scene.addEventListener('pointerleave', resetLight);
+  reducedMotion.addEventListener('change', resetLight);
 }
 
 // Load the optical layer after the static UI can render and accept input.
@@ -148,7 +190,7 @@ function scheduleGlass() {
   else window.setTimeout(enhanceGlass, 200);
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (!reducedMotion.matches) {
   if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
     const paintObserver = new PerformanceObserver((entries, observer) => {
       if (!entries.getEntriesByName('first-contentful-paint').length) return;
