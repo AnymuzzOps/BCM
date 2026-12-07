@@ -24,6 +24,14 @@ paso de compilación en el despliegue.
 en el commit `240f035e2157ef829b8855ea11abe10dda4d57c6`, bajo licencia MIT.
 El ajuste del material, el tinte y la refracción está en `src/glass.tsx`.
 
+## Barra flotante
+
+Arrastra el agarre de puntos para mover la navegación. Al acercarla al borde
+superior o inferior se acopla y el navegador conserva la posición. Haz doble
+clic o doble toque en el agarre para restablecerla. Con teclado, enfoca el
+agarre y pulsa Intro o Espacio para moverla con las flechas. Intro guarda,
+Escape cancela e Inicio restablece la posición original.
+
 ## Configuración
 
 - Proyectos. Agrega entradas al arreglo `projects` de `portfolio.js`.

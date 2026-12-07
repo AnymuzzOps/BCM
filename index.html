@@ -2,7 +2,7 @@
 <html lang="es-CL">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Portafolio personal de Benjamín Corrales Mira, con proyectos de desarrollo web y sus áreas de trabajo.">
   <meta property="og:type" content="website">
@@ -17,14 +17,23 @@
   <meta property="og:image:alt" content="Benjamín Corrales Mira · Portafolio de desarrollo web">
   <title>Benjamín Corrales Mira · Desarrollo web</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./header.css">
   <script type="module" src="./portfolio.js"></script>
 </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header class="header">
+  <header class="header" data-glass-skip>
     <div class="wrap header-inner">
       <span class="glass-mount" data-glass-host data-glass-kind="header" aria-hidden="true"></span>
       <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">B</span>Benjamín Corrales Mira</a>
+      <button class="header-grip" type="button" aria-label="Mover la barra de navegación" aria-describedby="header-grip-help" aria-pressed="false" title="Arrastra para mover. Doble clic para restablecer." hidden>
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor">
+          <circle cx="6" cy="6" r="1.25"/><circle cx="10" cy="6" r="1.25"/><circle cx="14" cy="6" r="1.25"/>
+          <circle cx="6" cy="12" r="1.25"/><circle cx="10" cy="12" r="1.25"/><circle cx="14" cy="12" r="1.25"/>
+        </svg>
+      </button>
+      <span id="header-grip-help" class="header-sr-only">Pulsa Intro o Espacio para empezar a mover la barra con las flechas. Pulsa Intro para guardar, Escape para cancelar o Inicio para restablecer.</span>
+      <span class="header-sr-only header-status" role="status"></span>
       <nav aria-label="Navegación principal">
         <span class="nav-indicator" aria-hidden="true"></span>
         <a href="#inicio" aria-current="location">Inicio</a>
@@ -49,6 +58,7 @@
           <div class="glass-scene">
             <div class="scene-grid"></div>
             <div class="scene-orbit"></div>
+            <div class="scene-ring"></div>
             <div id="glass-art" class="glass-art"></div>
             <div class="art-fallback">
               <div class="glass-lens"></div>
