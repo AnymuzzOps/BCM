@@ -3,6 +3,8 @@ import { additions, projects, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const boot=document.documentElement.classList.contains('booting') ? $('.boot') : null;
+if(boot) $('.boot-status',boot).textContent='Preparando el sistema…';
 const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
 const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclipse','Pearl','Aurora'];
 const SHOTS=["./images/myr-consultores.webp"];
@@ -345,6 +347,18 @@ try{
 }catch{}
 try{if(sessionStorage.getItem('bcm.unlocked'))scr.classList.remove('lk')}catch{}
 addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);sync();fromHash();
+if(boot){
+ const ready=()=>{
+  $('.boot-progress',boot).value=1;
+  $('.boot-status',boot).textContent='Sistema listo';
+  boot.classList.add('boot-ready');
+ };
+ boot.addEventListener('animationend',event=>{
+  if(event.target===boot) document.documentElement.classList.remove('booting');
+ });
+ if(document.readyState==='complete') ready();
+ else addEventListener('load',ready,{once:true});
+}
 })();
 
 if ("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
