@@ -337,7 +337,6 @@ scr.addEventListener('click',e=>{
  const system=e.target.closest('[data-system]')?.dataset.system;
  if(system){
   if(system==='home')goHome();
-  if(system==='unlock'){stopLock();settleLock(true,scr.clientHeight)}
   if(system==='search')srch();
   if(system==='notifications')pan('np');
   if(system==='control')pan('cc');
@@ -424,6 +423,7 @@ try{
  }
 }catch{}
 try{if(sessionStorage.getItem('bcm.unlocked'))scr.classList.remove('lk')}catch{}
+if(boot)weather.preload();
 addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);sync();fromHash();
 import('./glass/surfaces.js').then(({installGlass})=>installGlass(scr)).catch(()=>{});
 if(boot){

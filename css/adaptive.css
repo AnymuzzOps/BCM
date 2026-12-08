@@ -1,4 +1,4 @@
-.desktop-menu,.desktop-dock-apps,.window-title,.window-resize,.desktop-unlock,.tablet-search,.services-sidebar,.settings-sidebar{display:none}
+.desktop-menu,.desktop-dock-apps,.window-title,.window-resize,.desktop-lock-hint,.tablet-search,.services-sidebar,.settings-sidebar{display:none}
 :root:not([data-os="desktop"]) .app>.optical-glass-layer{display:none}
 .launcher,.settings-layout,.settings-content,#settings-layout{display:contents}
 
@@ -44,10 +44,14 @@
 [data-os="desktop"] :is(.room,.dev,.scr){border:0;border-radius:0;box-shadow:none;outline:0}
 [data-os="desktop"] .scr{--top-bar:var(--desktop-top-bar);--window-gutter:var(--desktop-window-gutter);--window-dock:var(--desktop-window-dock)}
 [data-os="desktop"] .wp{background-position:center,center 64%,center}
-[data-os="desktop"] .gloss,[data-os="desktop"] .sb,[data-os="desktop"] .hb,[data-os="desktop"] .isl,[data-os="desktop"] .hint{display:none}
+[data-os="desktop"] .gloss,[data-os="desktop"] .sb,[data-os="desktop"] .hb,[data-os="desktop"] .isl{display:none}
 [data-os="desktop"] .lock{justify-content:center;padding:40px 24px}
 [data-os="desktop"] .lock .lt{font-size:clamp(85px,12vw,160px)}
-[data-os="desktop"] .desktop-unlock{display:block;padding:10px 22px;background:#ffffff19;border:1px solid #ffffff29;border-radius:44px;margin-top:25px}
+[data-os="desktop"] .touch-lock-hint{display:none}
+[data-os="desktop"] .desktop-lock-hint{display:inline}
+[data-os="desktop"] .lock{cursor:grab}
+[data-os="desktop"] .lock:active{cursor:grabbing}
+[data-os="desktop"] .lock .hint{bottom:var(--desktop-space-xl);font-size:var(--desktop-text-small)}
 [data-os="desktop"] .desktop-menu{
  display:flex;align-items:center;justify-content:space-between;gap:20px;position:absolute;
  z-index:60;inset:0 0 auto;height:var(--top-bar);padding-inline:clamp(18px,2.3vw,36px);border-radius:0;
@@ -72,8 +76,10 @@
 [data-os="desktop"] .home .wg{gap:var(--desktop-widget-gap);margin:0 0 var(--desktop-space-lg)}
 [data-os="desktop"] .home .w{min-height:var(--desktop-widget-height);border-radius:var(--desktop-radius-card);padding:var(--desktop-space-md);font-size:var(--desktop-text-small)}
 [data-os="desktop"] .home .clock-widget{align-content:center}
+[data-os="mobile"] .home .clock-widget{place-content:center;text-align:center}
 [data-os="desktop"] .home :is(.w,#weather-widget) big{font-size:var(--desktop-widget-value)}
 [data-os="desktop"] .home :is(.w,#weather-widget) small{font-size:var(--desktop-text-small)}
+[data-os="desktop"] #weather-widget{gap:var(--desktop-space-xs)}
 [data-os="desktop"] .home #grid:not([data-editing]),[data-os="desktop"] #layout-done[hidden]{display:none}
 [data-os="desktop"] .dock{
  z-index:30;bottom:17px;gap:var(--desktop-dock-gap);padding:var(--desktop-space-sm) var(--desktop-space-md);
