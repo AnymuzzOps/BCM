@@ -154,7 +154,10 @@ export function createWeather(widget){
   if(pending.has(cacheId)||(!force&&existing&&Date.now()<existing.expires))return;
   error=false;paint();
   const query=coords(place);
-  const solar=coords(place);solar.set('date',isoDay(new Date(),calendar(place.zone)));solar.set('offset','+00:00');
+  const now=new Date();
+  const offset=new Intl.DateTimeFormat('en',{timeZone:place.zone,timeZoneName:'longOffset'})
+   .formatToParts(now).find(part=>part.type==='timeZoneName').value.slice(3)||'+00:00';
+  const solar=coords(place);solar.set('date',isoDay(now,calendar(place.zone)));solar.set('offset',offset);
   const request=Promise.all([json(forecastApi,query),json(sunApi,solar).catch(()=>null)])
    .then(([{body,expires},solarResult])=>{
     const now=Date.now(), series=body.properties?.timeseries;

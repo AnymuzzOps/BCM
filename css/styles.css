@@ -407,7 +407,7 @@ input[type=range]{width:100%}
 #weather-widget[data-weather-theme="sun"]{--weather-tint:#6198c9}
 #weather-widget[data-weather-theme="rain"],#weather-widget[data-weather-theme="storm"]{--weather-tint:#4c5e80}
 #weather-widget[data-weather-theme="night"]{--weather-tint:#5a527b}
-.scr:not(.lite) #weather-widget{background-color:color-mix(in srgb,var(--weather-tint) 23%,transparent)}
+body:not(.lite) #weather-widget{background-color:color-mix(in srgb,var(--weather-tint) 23%,transparent)}
 .tl[data-app="noticias"].glass,.lite .tl[data-app="noticias"].glass{color:white;background:linear-gradient(145deg,#fa646d,#ae1638)}
 .tl[data-app="clima"].glass,.lite .tl[data-app="clima"].glass{background:linear-gradient(150deg,#55b9f9,#2154b1)}
 @media (orientation:landscape) and (pointer:coarse){
