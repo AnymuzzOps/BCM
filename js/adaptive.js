@@ -117,12 +117,12 @@ export function createAdaptive(screen, {activate, action, change}) {
    const label=document.createElement('span');
    label.textContent=name;
    const buttons=document.createElement('div');buttons.className='window-actions';
-   const commands=[['close','Cerrar','×'],['minimize','Minimizar','−'],['maximize','Maximizar','+']];
+   const commands=[['close','Cerrar'],['minimize','Minimizar'],['maximize','Maximizar']];
    const entry={id,element,state:'closed',maximized:false};
-   for(const [command,text,glyph] of commands){
+   for(const [command,text] of commands){
     const button=document.createElement('button');button.type='button';
     button.dataset.windowAction=command;button.setAttribute('aria-label',text+' '+name);
-    button.title=text;button.textContent=glyph;
+    button.title=text;
     button.onclick=()=>action(id,command);
     if(command==='maximize')entry.maxButton=button;
     buttons.append(button);
@@ -166,7 +166,6 @@ export function createAdaptive(screen, {activate, action, change}) {
    const text=entry.maximized?'Restaurar':'Maximizar';
    entry.maxButton.title=text;
    entry.maxButton.setAttribute('aria-label',text+' '+entry.element.getAttribute('aria-label'));
-   entry.maxButton.textContent=entry.maximized?'↙':'+';
    opticalUpdate();
   },
  };
