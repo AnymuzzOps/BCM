@@ -689,8 +689,8 @@ body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tin
 :is(button.glass,button.glass-enhanced):active{--glass-light:#f3f8ff52}
 .pan button:active{--glass-control-light:#ebf5ff48}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .glass-refraction body:not(.lite) .scr:not(.inapp,.sw-on,.sr-on) .dock{--glass-filter:url("#bcm-dock-lens") blur(2px) saturate(1.18)}
- .glass-refraction body:not(.lite) :is(.p-np #np,.p-cc #cc){--glass-filter:url("#bcm-panel-lens") blur(6px) saturate(1.16)}
+ .glass-refraction body:not(.lite) .scr:not(.inapp,.sw-on,.sr-on) .dock:not(.optical-glass){--glass-filter:url("#bcm-dock-lens") blur(2px) saturate(1.18)}
+ .glass-refraction body:not(.lite) :is(.p-np #np,.p-cc #cc):not(.optical-glass){--glass-filter:url("#bcm-panel-lens") blur(6px) saturate(1.16)}
 }
 .lite .app.open{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0b0b0c}
 .lite .services-page :is(.services-card,.services-feature){background-color:var(--service-dark)}
@@ -703,4 +703,12 @@ body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tin
  .app.open,#a-servicios:has(.services-detail){background:#0b111a}
  .services-page :is(.services-card,.services-feature){background-color:var(--service-dark)}
  :is(.scrim,.ov){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* Local GPU tiles sit between the material and its controls. CSS remains beneath them. */
+.optical-glass{isolation:isolate}
+.w.optical-glass,.services-feature.optical-glass{position:relative}
+.optical-glass-layer{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1;pointer-events:none}
+@media (prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
+ .optical-glass-layer{display:none}
 }
