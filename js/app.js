@@ -352,6 +352,7 @@ try{
 }catch{}
 try{if(sessionStorage.getItem('bcm.unlocked'))scr.classList.remove('lk')}catch{}
 addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);sync();fromHash();
+import('./glass/surfaces.js').then(({installGlass})=>installGlass(scr)).catch(()=>{});
 if(boot){
  const progress=$('.boot-progress',boot);
  const finish=()=>document.documentElement.classList.remove('booting');

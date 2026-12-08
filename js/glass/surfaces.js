@@ -1,0 +1,199 @@
+import { createRenderer } from './renderer.js';
+
+const surfaces={
+ dock:{depth:17,bend:17,tint:.15,opacity:.66,color:'#11233b'},
+ widget:{depth:15,bend:13,tint:.24,opacity:.54,color:'#203150'},
+ panel:{depth:23,bend:19,tint:.40,opacity:.38,color:'#132139'},
+ service:{depth:15,bend:14,tint:.59,opacity:.61,color:'#213044'},
+ button:{depth:8,bend:7,tint:.18,opacity:.54,color:'#182941'},
+};
+const homes=[['.dock',surfaces.dock],['.home .w',surfaces.widget],['.pill',surfaces.button]];
+const serviceSelector='.services-card,.services-feature';
+const lensSelector='.dock,.home .w,.pill,.pan,.services-card,.services-feature';
+const neutralStops=[[0,'#0009'],[.30,'#0006'],[.57,'transparent'],[.78,'#0002'],[1,'#000a']];
+const pearlStops=[[0,'#000c'],[.27,'#000b'],[.56,'#0009'],[.74,'#0004'],[.83,'#0005'],[1,'#000c']];
+const pearlLandscapeStops=[[0,'#000b'],[.58,'#0009'],[1,'#000b']];
+
+function rgb(value){
+ return [1,3,5].map(index=>parseInt(value.slice(index,index+2),16)/255);
+}
+function relative(box,root){
+ return [box.left-root.left,box.top-root.top,box.width,box.height];
+}
+function intersects(a,b){
+ return a.bottom>b.top&&a.top<b.bottom&&a.right>b.left&&a.left<b.right;
+}
+function pack(tiles,edge,density){
+ for(let scale=density;scale>=.24;scale*=.75){
+  let x=0,y=0,row=0;
+  for(const item of tiles){
+   item.width=Math.ceil(item.box[2]*scale);
+   item.height=Math.ceil(item.box[3]*scale);
+   if(x+item.width>edge){x=0;y+=row;row=0}
+   if(item.width>edge||y+item.height>edge){row=-1;break}
+   item.x=x;item.y=y;x+=item.width;row=Math.max(row,item.height);
+  }
+  if(row>=0)return true;
+ }
+ return false;
+}
+
+export function installGlass(screen){
+ const atlas=document.createElement('canvas');
+ const picture=document.createElement('canvas');
+ const painter=picture.getContext('2d',{alpha:false});
+ if(!painter)return;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const transparency=matchMedia('(prefers-reduced-transparency: reduce)');
+ const coarse=matchMedia('(pointer:coarse)');
+ const wallpaper=screen.querySelector('.wp');
+ const app=screen.querySelector('#a-servicios');
+ const scroll=app.querySelector('.sc');
+ const displays=new Map();
+ let background;
+ let renderer, unavailable=false, lost=false, frame=0, idleTimer, scrolling=false;
+ let textureKey='',light,press;
+
+ function clear(){
+  for(const [element,canvas] of displays){element.classList.remove('optical-glass');canvas.remove()}
+  displays.clear();
+ }
+ function schedule(){
+  if(!frame&&!document.hidden&&!unavailable&&!lost)frame=requestAnimationFrame(draw);
+ }
+ function scene(root,kind){
+  const css=getComputedStyle(wallpaper);
+  const property=getComputedStyle(screen).getPropertyValue('--wallpaper-image');
+  const source=property.match(/url\(["']?(.*?)["']?\)/)?.[1];
+  if(!source)return false;
+  const url=new URL(source, new URL('../../css/styles.css',import.meta.url)).href;
+  const position=css.backgroundPositionY.split(',')[1]?.trim()||'50%';
+  const pearl=screen.dataset.wp==='4';
+  const key=[url,position,root.width,root.height,kind,pearl].join('|');
+  if(key===textureKey)return true;
+  if(background?.url!==url){
+   const image=new Image(), item={url,image,ready:false};
+   background=item;
+   image.src=url;
+   image.decode().then(()=>{if(background===item){item.ready=true;schedule()}},()=>{});
+  }
+  if(!background.ready)return false;
+  const {image}=background;
+  const scale=Math.min(1,640/root.height,640/root.width);
+  picture.width=Math.max(1,Math.round(root.width*scale));
+  picture.height=Math.max(1,Math.round(root.height*scale));
+  const w=picture.width,h=picture.height;
+  const cover=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+  const iw=image.naturalWidth*cover,ih=image.naturalHeight*cover;
+  const offset=Number.parseFloat(position)/100;
+  painter.drawImage(image,(w-iw)/2,(h-ih)*(Number.isFinite(offset)?offset:.5),iw,ih);
+  const wash=painter.createLinearGradient(0,0,0,h);
+  const stops=pearl?(position==='72%'?pearlLandscapeStops:pearlStops):neutralStops;
+  for(const [at,color] of stops)wash.addColorStop(at,color);
+  painter.fillStyle=wash;painter.fillRect(0,0,w,h);
+  if(kind==='service'){painter.fillStyle='#0b102ab0';painter.fillRect(0,0,w,h)}
+  if(kind==='panel'){painter.fillStyle='#08101c35';painter.fillRect(0,0,w,h)}
+  renderer.backdrop(picture);textureKey=key;
+  return true;
+ }
+ function targets(){
+  const classes=screen.classList;
+  if(classes.contains('lk')||classes.contains('lock-motion')||classes.contains('panel-motion')||
+     classes.contains('sw-on')||classes.contains('sr-on'))return [];
+  if(classes.contains('p-np')||classes.contains('p-cc')){
+   return [[screen.querySelector(classes.contains('p-np')?'#np':'#cc'),surfaces.panel]];
+  }
+  if(classes.contains('inapp')){
+   if(!app.classList.contains('open')||scrolling)return [];
+   return [...scroll.querySelectorAll(serviceSelector)].map(element=>[element,surfaces.service]);
+  }
+  return homes.flatMap(([selector,material])=> [...screen.querySelectorAll(selector)].map(element=>[element,material]));
+ }
+ function draw(){
+  frame=0;
+  if(document.hidden||document.body.classList.contains('lite')||motion.matches||transparency.matches||
+     document.documentElement.classList.contains('booting')){clear();return}
+  const root=screen.getBoundingClientRect();
+  const section=scroll.getBoundingClientRect();
+  const tiles=[];
+  for(const [element,material] of targets()){
+   const position=element.getBoundingClientRect();
+   if(!position.width||!position.height||!intersects(position,root)||
+      (material===surfaces.service&&!intersects(position,section)))continue;
+   if([element, app.contains(element)?app:null].some(node=>
+     node?.getAnimations().some(animation=>animation.playState==='running'))){
+    clear();return;
+   }
+   const style=getComputedStyle(element);
+   const tint=(style.getPropertyValue('--service-dark')||style.getPropertyValue('--weather-tint')).trim();
+   tiles.push({element,material,box:relative(position,root),pressed:press===element,
+    radii:['TopLeft','TopRight','BottomRight','BottomLeft'].map(side=>parseFloat(style['border'+side+'Radius'])||0),
+    tint:rgb(/^#[0-9a-f]{6}$/i.test(tint)?tint:material.color)});
+  }
+  if(!tiles.length){clear();return}
+  try{
+   if(!renderer)renderer=createRenderer(atlas);
+   if(!renderer){unavailable=true;clear();return}
+   const first=tiles[0].material;
+   if(!scene(root,first===surfaces.service?'service':first===surfaces.panel?'panel':'home')||
+      !pack(tiles,renderer.edge,coarse.matches?.72:1)){clear();return}
+   renderer.draw(tiles,root, light ? {x:light.x-root.left,y:light.y-root.top} : {x:root.width*.24,y:0});
+   const next=new Set(tiles.map(tile=>tile.element));
+   for(const [element,canvas] of displays)if(!next.has(element)){
+    element.classList.remove('optical-glass');canvas.remove();displays.delete(element);
+   }
+   for(const tile of tiles){
+    const {element,x,y,width,height}=tile;
+    let canvas=displays.get(element);
+    if(!canvas){
+     canvas=document.createElement('canvas');canvas.className='optical-glass-layer';
+     canvas.setAttribute('aria-hidden','true');element.prepend(canvas);displays.set(element,canvas);
+    }
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,width,height);ctx.drawImage(atlas,x,y,width,height,0,0,width,height);
+    element.classList.add('optical-glass');
+   }
+  }catch{unavailable=true;clear()}
+ }
+ atlas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();lost=true;renderer=null;textureKey='';clear();
+ });
+ atlas.addEventListener('webglcontextrestored',()=>{lost=false;schedule()});
+ const observe=new MutationObserver(schedule);
+ observe.observe(screen,{attributes:true,attributeFilter:['class','data-wp']});
+ observe.observe(document.body,{attributes:true,attributeFilter:['class']});
+ observe.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ observe.observe(screen.querySelector('#weather-widget'),{attributes:true,attributeFilter:['data-weather-theme']});
+ new MutationObserver(events=>{
+  if(events.some(event=>[...event.addedNodes,...event.removedNodes]
+     .some(node=>node.nodeType===1&&!node.classList.contains('optical-glass-layer'))))schedule();
+ }).observe(scroll,{childList:true});
+ const sizes=new ResizeObserver(schedule);
+ sizes.observe(screen);
+ for(const element of screen.querySelectorAll('.dock,.home .w,.pan'))sizes.observe(element);
+ for(const preference of [motion,transparency,coarse])preference.addEventListener('change',schedule);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else schedule()});
+ for(const event of ['transitionend','transitioncancel','animationend','animationcancel']){
+  screen.addEventListener(event,e=>{if(e.target.matches(lensSelector+',#a-servicios'))schedule()});
+ }
+ scroll.addEventListener('scroll',()=>{
+  scrolling=true;clear();clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{scrolling=false;schedule()},90);
+ },{passive:true});
+ screen.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||!displays.size)return;
+  if(light&&Math.hypot(light.x-e.clientX,light.y-e.clientY)<4)return;
+  light={x:e.clientX,y:e.clientY};schedule();
+ },{passive:true});
+ screen.addEventListener('pointerleave',()=>{if(light){light=null;schedule()}});
+ screen.addEventListener('pointerdown',e=>{
+  press=e.target.closest(lensSelector);
+  if(press){light={x:e.clientX,y:e.clientY};schedule()}
+ },{passive:true});
+ for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>{
+  if(press){press=null;schedule()}
+ },{passive:true});
+ schedule();
+}
