@@ -14,7 +14,8 @@ import xml.etree.ElementTree as ET
 RSS = (
     ('País Circular', 'https://www.paiscircular.cl/feed/'),
     ('Chile Desarrollo Sustentable', 'https://www.chiledesarrollosustentable.cl/feed/'),
-    ('Ciencia en Chile', 'https://www.cienciaenchile.cl/feed/'),
+    ('Programa Explora', 'https://www.explora.cl/feed/'),
+    ('Noticias UACh', 'https://diario.uach.cl/feed/'),
     ('Ministerio de las Culturas', 'https://www.cultura.gob.cl/feed/'),
     ('Cooperativa', 'https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml'),
     ('La Tercera', 'https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml'),
