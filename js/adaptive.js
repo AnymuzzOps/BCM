@@ -3,16 +3,23 @@ export function createAdaptive(screen, {activate, action, change}) {
  const desktop=matchMedia('(min-width: 1050px) and (min-height: 550px) and (pointer: fine)');
  const tablet=matchMedia('(min-width: 700px) and (min-height: 600px)');
  const windows=new Map();
+ const home=screen.querySelector('.home');
  let order=[];
  let gesture, frame=0;
  const mode=()=>desktop.matches?'desktop':tablet.matches?'tablet':'mobile';
- const limits=()=>({left:12,top:56,right:screen.clientWidth-12,bottom:screen.clientHeight-102});
+ function limits(){
+  const css=getComputedStyle(screen);
+  const px=name=>Number.parseFloat(css.getPropertyValue('--desktop-window-'+name));
+  const gutter=px('gutter');
+  return {left:gutter,top:px('top'),right:screen.clientWidth-gutter,bottom:screen.clientHeight-px('dock'),
+   minWidth:px('min-width'),minHeight:px('min-height')};
+ }
  const clamp=(value,min,max)=>Math.max(min,Math.min(value,max));
  const opticalUpdate=()=>screen.dispatchEvent(new Event('glass-layout'));
- function place(entry,rect){
-  const {left,top,right,bottom}=limits();
-  const width=clamp(rect.width,Math.min(310,right-left),right-left);
-  const height=clamp(rect.height,Math.min(240,bottom-top),bottom-top);
+ function place(entry,rect,bounds=limits()){
+  const {left,top,right,bottom,minWidth,minHeight}=bounds;
+  const width=clamp(rect.width,Math.min(minWidth,right-left),right-left);
+  const height=clamp(rect.height,Math.min(minHeight,bottom-top),bottom-top);
   const x=clamp(rect.x,left,right-width);
   const y=clamp(rect.y,top,bottom-height);
   entry.rect={x,y,width,height};
@@ -20,10 +27,14 @@ export function createAdaptive(screen, {activate, action, change}) {
  }
  function initial(entry){
   const {left,top,right,bottom}=limits();
-  const width=Math.min(right-left,entry.element.id==='a-instagram'?480:Math.min(1140,Math.round(right*.64)));
-  const height=Math.min(bottom-top,Math.min(790,Math.round((bottom-top)*.88)));
-  const offset=(order.length%4)*27;
-  return {x:Math.max(275,(right-width)*.66)+offset,y:top+12+offset,width,height};
+  const css=getComputedStyle(entry.element);
+  const size=name=>Number.parseFloat(css.getPropertyValue('--desktop-window-'+name));
+  const workspaceHeight=bottom-top;
+  const widgetEnd=home.offsetLeft+home.offsetWidth;
+  const width=Math.min(size('width-cap'),(right-left)*size('width-ratio'));
+  const height=Math.min(size('height-cap'),workspaceHeight*size('height-ratio'));
+  const offset=(order.length%4)*25;
+  return {x:Math.min(Math.max(widgetEnd+16,(right-width)*.62),right-width)+offset,y:top+14+offset,width,height};
  }
  function syncOrder(){
   order.forEach((id,index)=>windows.get(id).element.style.zIndex=desktop.matches?String(index+1):'');
@@ -48,7 +59,7 @@ export function createAdaptive(screen, {activate, action, change}) {
    if(!desktop.matches||event.button!==0||!event.isPrimary||(!resize&&event.target.closest('button'))||entry.maximized)return;
    activate(entry.id,false);
    stopGesture();
-   gesture={entry,resize,handle,id:event.pointerId,x:event.clientX,y:event.clientY,start:{...entry.rect}};
+   gesture={entry,resize,handle,id:event.pointerId,x:event.clientX,y:event.clientY,start:{...entry.rect},bounds:limits()};
    handle.setPointerCapture(event.pointerId);
    handle.focus({preventScroll:true});
    event.preventDefault();
@@ -57,7 +68,7 @@ export function createAdaptive(screen, {activate, action, change}) {
    if(gesture?.id!==event.pointerId)return;
    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
    const start=gesture.start;
-   const {left,top,right,bottom}=limits();
+   const {left,top,right,bottom}=gesture.bounds;
    if(!gesture.resize){
     gesture.next={...start,x:clamp(start.x+dx,left,right-start.width),y:clamp(start.y+dy,top,bottom-start.height)};
    }else{
@@ -66,8 +77,8 @@ export function createAdaptive(screen, {activate, action, change}) {
    gesture.entry.element.setAttribute('data-moving','');
    if(!frame)frame=requestAnimationFrame(()=>{
     frame=0;
-    const {entry,next,start,resize}=gesture;
-    if(resize)place(entry,next);
+    const {entry,next,start,resize,bounds}=gesture;
+    if(resize)place(entry,next,bounds);
     else entry.element.style.translate=(next.x-start.x)+'px '+(next.y-start.y)+'px';
    });
   });
@@ -103,7 +114,9 @@ export function createAdaptive(screen, {activate, action, change}) {
   resizeFrame=requestAnimationFrame(()=>{
    resizeFrame=0;
    if(!desktop.matches)return;
-   for(const entry of windows.values())if(entry.rect)place(entry,entry.rect);
+   stopGesture();
+   const bounds=limits();
+   for(const entry of windows.values())if(entry.rect)place(entry,entry.rect,bounds);
    opticalUpdate();
   });
  }).observe(screen);
