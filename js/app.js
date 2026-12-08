@@ -1,7 +1,7 @@
 import { servicesView, submitServiceQuote } from './services.js';
 import { aboutView } from './about.js';
 import { createNews, newsView } from './news.js';
-import { createWeather } from './weather.js';
+import { createWeather, weatherView } from './weather.js';
 import { createArcade } from './arcade.js';
 import { updateCities, worldClock, paintClock as repaintClock } from './world-clock.js';
 import { createLayout } from './layout.js';
@@ -18,9 +18,10 @@ const P={'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s
 ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'};
 const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',ajustes:'Ajustes'};
 const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],APPS=[...G,'instagram'];
+const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
 for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
 K.store='trabajos web portafolio';
+N.clima='Clima';
 N.noticias='Noticias';K.noticias='actualidad prensa';
 P.noticias='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
@@ -49,7 +50,7 @@ ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws"
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
-V.noticias=newsView;
+V.noticias=newsView;V.clima=weatherView;
 const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'));
 let clockVisible=false;
 /* utilidades */
@@ -66,8 +67,8 @@ function egg(k,m){if(eggs.has(k))return;eggs.add(k);say(m);const e=$('#eg');if(e
 const link=id=>location.href.split('#')[0]+(id?'#'+(id==='store'?'proyectos':id):'');
 function copy(id){const u=link(id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>say('Enlace copiado'),()=>say(u))}
 let readingHistory=false;
-function sh(id){if(readingHistory||location.href===link(id))return;history.pushState(null,'',link(id))}
-function fromHash(){readingHistory=true;try{let id=location.hash.slice(1);if(id==='proyectos')id='store';else if(id==='store'||id==='bsmt'){id='store';history.replaceState(null,'',link(id))}if(APPS.includes(id)){if(id!==cur)openApp(id)}else if(cur)goHome()}finally{readingHistory=false}}
+function sh(id){if(readingHistory||location.href===link(id))return;history.pushState(id==='clima'?{fromWeatherWidget:true}:null,'',link(id))}
+function fromHash(){readingHistory=true;try{let id=location.hash.slice(1);if(id==='clima'&&!history.state?.fromWeatherWidget){id='';history.replaceState(null,'',link(id))}if(id==='proyectos')id='store';else if(id==='store'||id==='bsmt'){id='store';history.replaceState(null,'',link(id))}if(APPS.includes(id)){if(id!==cur)openApp(id)}else if(cur)goHome()}finally{readingHistory=false}}
 function persist(){try{localStorage.setItem('bcm.os.preferences',JSON.stringify({wp:+scr.dataset.wp,br:ST.br,lite:ST.lite,eggs:[...eggs]}))}catch{}}
 function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c('sw-on')||c('p-np')||c('p-cc');
  lock.inert=!lk;island.inert=lk;home.inert=dock.inert=$('#pill').inert=lk||!!cur||ov;$('#srch').inert=!c('sr-on');$('#sw').inert=!c('sw-on');$('#np').inert=!c('p-np');$('#cc').inert=!c('p-cc');
@@ -78,7 +79,7 @@ function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c
  const foreground=!ov&&!lk&&!document.hidden;
  arcade.watch(cur==='juegos'&&foreground?$('#a-juegos .sc'):null);
  news.watch(cur==='noticias'&&foreground?$('#a-noticias .sc'):null);
- weather.watch(!lk&&!document.hidden);
+ weather.watch(cur==='clima'&&foreground?$('#a-clima .sc'):null,!lk&&!document.hidden);
 }
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):$('#pill')).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
@@ -93,7 +94,7 @@ function closeApp(){if(!cur)return;const a=$('#a-'+cur);
 function openApp(id,el){if(!APPS.includes(id))return;closeAll();unlock();const a=$('#a-'+id);
  if(!a.dataset.r){render(id);a.dataset.r=1}
  if(cur&&cur!==id)$('#a-'+cur).classList.remove('open');
- rec=[id,...rec.filter(x=>x!==id)];const s=scr.getBoundingClientRect(),r=(el&&el.isConnected?el:home).getBoundingClientRect();
+ if(id!=='clima')rec=[id,...rec.filter(x=>x!==id)];const s=scr.getBoundingClientRect(),r=(el&&el.isConnected?el:home).getBoundingClientRect();
  a.style.transformOrigin=el?`${r.left+r.width/2-s.left}px ${r.top+r.height/2-s.top}px`:'50% 85%';
  a.getBoundingClientRect();a.classList.add('open');scr.classList.add('inapp');cur=id;sh(id);sync();$('.sc',a).focus({preventScroll:true})}
 function goHome(){closeAll();closeApp();sync();$('#pill').focus({preventScroll:true})}
@@ -118,7 +119,7 @@ function switchOpen(){
  cards.scrollLeft=0;scr.classList.add('sw-on');sync();$('#sw').focus({preventScroll:true});
 }
 function pan(id){animatePanel(id)}
-function fill(q){const m=APPS.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
+function fill(q){const m=searchableApps.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
 function srch(){closeAll();scr.classList.add('sr-on');$('#q').value='';fill('');sync();setTimeout(()=>$('#q').focus(),60)}
 document.addEventListener('visibilitychange',sync);
 /* gestos */

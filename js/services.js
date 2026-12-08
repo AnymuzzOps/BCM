@@ -77,20 +77,25 @@ function catalogView(){
 function detailView(service, projects){
  const related=projects.filter(project=>service.related?.includes(project.app));
  return `<section class="services-page services-detail" data-service="${service.id}">
-  <button type="button" class="services-back" data-back>‹ Volver al catálogo</button>
-  <header class="services-feature glass">
-   <span class="services-icon">${ServiceIcon(service)}</span>
-   <p class="services-kicker">${service.name}</p>
-   <h2 tabindex="-1">${service.headline}</h2>
+  <div class="services-detail-bar">
+   <button type="button" class="services-detail-back" data-back aria-label="Volver al catálogo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7m-7-7H21"/></svg>
+   </button>
+   <p>BCM IA · SERVICIOS</p>
+  </div>
+  <header class="services-feature">
+   <span class="services-detail-icon">${ServiceIcon(service)}</span>
+   <h2 tabindex="-1">${service.name}</h2>
+   <p class="services-tagline">${service.headline}</p>
    <p>${service.description}</p>
   </header>
   <section class="services-block">
    <h3>Qué incluye</h3>
-   <ul class="services-features">${service.features.map(item=>`<li>${item}</li>`).join('')}</ul>
+   <ul class="services-features">${service.features.map(item=>`<li><svg class="services-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.8 2.8 5.2-5.3"/></svg><span>${item}</span></li>`).join('')}</ul>
   </section>
   <section class="services-block">
    <h3>Beneficios para tu negocio</h3>
-   <ul class="services-benefits glass">${service.benefits.map(item=>`<li>${item}</li>`).join('')}</ul>
+   <ul class="services-benefits">${service.benefits.map(item=>`<li>${item}</li>`).join('')}</ul>
   </section>
   ${related.length?`<section class="services-block">
    <h3>Proyectos relacionados</h3>

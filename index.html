@@ -40,10 +40,10 @@ try {
  <div class="toast glass" id="toast" role="status"></div>
  <section class="home" id="home" tabindex="-1" aria-label="Pantalla de inicio">
   <div class="wg">
-   <div class="w glass clock-widget"><span id="wd"></span><big id="wt"></big></div>
-   <div id="weather-widget" class="w glass" role="group" aria-label="Clima · Datos de MET Norway" title="Datos meteorológicos de MET Norway · CC BY 4.0">
-    <span data-weather-city>Santiago</span><big data-weather-brief>—</big><span data-weather-widget-label>Pronóstico</span><small data-weather-range></small>
-   </div>
+   <button type="button" class="w glass clock-widget" data-open="reloj" aria-label="Abrir Reloj" aria-describedby="wd wt"><span id="wd"></span><big id="wt"></big></button>
+   <button type="button" id="weather-widget" class="w glass" data-open="clima" aria-label="Abrir Clima · Datos de MET Norway" aria-describedby="weather-city weather-brief weather-condition weather-range" title="Datos meteorológicos de MET Norway · CC BY 4.0">
+    <span id="weather-city" data-weather-city>Santiago</span><big id="weather-brief" data-weather-brief>—</big><span id="weather-condition" data-weather-widget-label>Pronóstico</span><small id="weather-range" data-weather-range></small>
+   </button>
    <button class="w glass" data-open="mr">Proyecto<big>M&amp;R</big>Abrir app</button>
    <button class="w glass" data-open="store">Proyectos<big id="project-count"></big>Portafolio profesional</button>
   </div>
