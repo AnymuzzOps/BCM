@@ -64,7 +64,7 @@ function catalogView(){
    <p>Tecnología diseñada para impulsar tu negocio.</p>
   </header>
   <div class="services-bento">${catalog.map(service=>`
-   <button type="button" class="services-card glass" data-service="${service.id}" data-view="${service.id}">
+   <button type="button" class="services-card glass glass-enhanced" data-service="${service.id}" data-view="${service.id}">
     <span class="services-icon">${ServiceIcon(service)}</span>
     <strong>${service.name}</strong>
     ${service.id==='web'?`<span class="services-card-headline">${service.headline}</span>`:''}
@@ -83,7 +83,7 @@ function detailView(service, projects){
    </button>
    <p>BCM IA · SERVICIOS</p>
   </div>
-  <header class="services-feature">
+  <header class="services-feature glass-enhanced">
    <span class="services-detail-icon">${ServiceIcon(service)}</span>
    <h2 tabindex="-1">${service.name}</h2>
    <p class="services-tagline">${service.headline}</p>

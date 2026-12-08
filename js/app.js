@@ -9,6 +9,11 @@ import { additions, projects, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// SVG backdrop filters render reliably in Chromium. Other engines keep CSS glass.
+if(navigator.userAgentData?.brands.some(({brand})=>brand==='Chromium') &&
+ CSS.supports('backdrop-filter','url("#bcm-dock-lens")')){
+ document.documentElement.classList.add('glass-refraction');
+}
 const boot=document.documentElement.classList.contains('booting') ? $('.boot') : null;
 if(boot) $('.boot-status',boot).textContent='Preparando el sistema…';
 const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
@@ -329,7 +334,7 @@ const layout=createLayout({
  grid:$('#grid'),dock,home,defaults:{grid:G},contactShortcuts,
  icon:(id,inDock=false)=>`<button class="ic" data-open="${id}"${inDock?` aria-label="${plain(id)}"`:''}>${tile(id)}${inDock?'':`<span>${N[id]}</span>`}</button>`,
 });
-APPS.forEach(i=>{const a=document.createElement('div');a.className='app';a.id='a-'+i;a.setAttribute('role','dialog');a.setAttribute('aria-label',plain(i));a.innerHTML='<div class="sc" tabindex="-1"></div>';$('#apps').appendChild(a)});
+APPS.forEach(i=>{const a=document.createElement('div');a.className='app glass-enhanced';a.id='a-'+i;a.setAttribute('role','dialog');a.setAttribute('aria-label',plain(i));a.innerHTML='<div class="sc" tabindex="-1"></div>';$('#apps').appendChild(a)});
 function tick(){const d=new Date(),t=d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}),f=d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
  $('#clk').textContent=t;$('#lt').textContent=t;$('#wt').textContent=t;$('#ld').textContent=f;$('#wd').textContent=f}
 tick();setInterval(tick,15000);
