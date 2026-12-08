@@ -10,7 +10,7 @@ Ejecuta `python3 -m http.server 8000` desde la raíz y abre
 `http://localhost:8000/`. El HTML carga `css/styles.css` y `js/app.js`.
 
 Las aplicaciones admiten los enlaces `#mr`, `#proyectos`, `#sobre-mi`,
-`#servicios`, `#contacto`, `#navegador`, `#archivos`, `#ajustes` y `#lab`.
+`#servicios`, `#contacto`, `#navegador`, `#archivos`, `#ajustes` y `#instagram`.
 M&R utiliza la captura real de `images/myr-consultores.webp` y ofrece acceso
 directo al sitio original. El navegador ofrece acceso externo y, para otros
 sitios HTTPS, una vista integrada opcional. Cada sitio controla si permite
@@ -45,3 +45,11 @@ requiere conexión para sitios externos.
 los efectos CSS y el modo ligero. La integración WebGL anterior sigue
 disponible en el historial bajo licencia MIT, pero su coste de inicialización
 por software y de repintado al arrastrar desaconseja activarla en esta versión.
+
+
+## Perfil y proyectos
+
+Configura `instagramUrl` en `js/apps.js` con el enlace HTTPS al perfil
+profesional. El acceso se habilita al ingresar la URL. Añade las futuras
+entradas al arreglo `projects` del mismo archivo. Una entrada con `app`
+abre una aplicación interna. Las demás enlazan al sitio del proyecto.

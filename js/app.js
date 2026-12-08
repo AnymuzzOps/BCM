@@ -1,29 +1,33 @@
 import { createLayout } from './layout.js';
-import { additions, wireCalculator, createClock } from './apps.js';
+import { additions, projects, createClock } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR='https://myrconsultores.cl/';
+const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
 const SHOTS=["./images/myr-consultores.webp"];
 const P={proyectos:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
 'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
 contacto:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="m4 8 8 6 8-6"/>',navegador:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
 archivos:'<path d="M3.5 8a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',
-lab:'<path d="M10 3.5h4M11 3.5V9l-5 8.5a2 2 0 0 0 1.7 3h8.6a2 2 0 0 0 1.7-3L13 9V3.5"/><path d="M8.5 15h7"/>'};
-const N={proyectos:'Proyectos',mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',contacto:'Contacto',navegador:'Navegador',archivos:'Archivos',ajustes:'Ajustes',lab:'BCM Lab'};
-const K={mr:'consultores proyecto myr',proyectos:'trabajos web',servicios:'areas landing tienda',contacto:'correo mensaje',navegador:'web internet',archivos:'documentos',ajustes:'configuracion fondo brillo',lab:'juegos minijuegos experimentos',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions)],D=['proyectos','navegador','contacto','lab'],APPS=[...G,...D];
+ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'};
+const N={proyectos:'Proyectos',mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',contacto:'Contacto',navegador:'Navegador',archivos:'Archivos',ajustes:'Ajustes'};
+const K={mr:'consultores proyecto myr',proyectos:'trabajos web',servicios:'areas landing tienda',contacto:'correo mensaje',navegador:'web internet',archivos:'documentos',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
+const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions).filter(id=>id!=='instagram')],D=['instagram','navegador','contacto','proyectos'],APPS=[...G,...D];
 for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
-const tile=id=>id==='mr'?'<i class="glass tl">M&amp;R</i>':`<i class="glass tl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
+const tile=id=>id==='mr'?'<i class="glass tl">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
 const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
 const ABOUT='Soy Benjamín Corrales Mira, apasionado por el desarrollo web y la creación de soluciones digitales. Mi objetivo es ayudar a negocios y profesionales a construir una presencia online moderna, atractiva y funcional.';
 const F={perfil:['Perfil.txt','Benjamín Corrales Mira\nDesarrollo web\n\n'+ABOUT],areas:['Áreas de trabajo.txt',S.map(s=>s.join('\n')).join('\n\n')]};
 const ST={lite:false,torch:false,br:100},eggs=new Set();let cur=null,rec=[],view={},last=0;
 const row=(k,t,s)=>`<button class="row" data-view="${k}"><span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
 const V={
-proyectos:()=>`<h2>Proyectos</h2><p class="mu">Trabajos web reales. El portafolio sigue creciendo.</p><button class="row" data-open="mr">${tile('mr')}<span><b>M&amp;R Consultores</b><small>Proyecto web · myrconsultores.cl</small></span><em>›</em></button><div class="row off">Pronto se sumarán nuevos proyectos.</div>`,
+proyectos:()=>`<h2>Proyectos</h2><p class="mu">Trabajos web reales. El portafolio sigue creciendo.</p>${projects.map(project=>{
+ const info=`<span><b>${project.name}</b><small>${project.summary}</small></span><em>›</em>`;
+ return project.app
+  ? `<button class="row" data-open="${project.app}">${tile(project.app)}${info}</button>`
+  : `<a class="row project-link" href="${project.url}" target="_blank" rel="noopener noreferrer">${info}</a>`;
+}).join('')}<div class="row off">Pronto se sumarán nuevos proyectos.</div>`,
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
 <div data-pane="v"><div class="pv" id="pv" tabindex="0" role="region" aria-label="Captura desplazable del proyecto">${SHOTS.length?SHOTS.map(s=>`<img alt="Captura completa de M&amp;R Consultores" width="1895" height="6637" decoding="async" src="${s}">`).join(''):'<div class="shot">Aquí irá una captura real desplazable de myrconsultores.cl. Todavía no hay una cargada.</div>'}</div><a class="btn pri" href="${MR}" target="_blank" rel="noopener">Sitio original ↗</a></div>
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
@@ -36,9 +40,8 @@ ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws"
 <button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
 <label class="row"><b>Brillo</b><input type="range" min="30" max="100" data-br aria-label="Brillo"></label>
 <button class="row" data-ver><span><b>Acerca de BCM OS</b><small>Versión 1.1</small></span></button>
-<div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 4</small></span></div>
-<div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`,
-lab:v=>v==='cristal'?`<h2>Cristal</h2><p class="mu">Arrastra y lanza la esfera.</p><div class="arena"><i class="orb"></i></div><p class="mu" id="hits">Rebotes: 0</p>`:v==='reflejos'?`<h2>Reflejos</h2><p class="mu">Toca el círculo cuando se ilumine.</p><div class="arena"><button class="tgt" aria-label="Objetivo"></button></div><p class="mu" id="out">Espera la luz…</p>`:`<h2>BCM Lab</h2><p class="mu">Experimentos propios. No son trabajos para clientes.</p>${row('cristal','Cristal','Física con vidrio líquido')}${row('reflejos','Reflejos','Minijuego de reacción')}`};
+<div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
+<div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
 const clock=createClock(say);
 let clockVisible=false;
@@ -52,7 +55,7 @@ island.addEventListener('click',()=>{
  island.textContent=expanded?'':activity;
 });
 function say(m){activity=m;island.dataset.activity='';island.removeAttribute('aria-disabled');island.tabIndex=0;island.setAttribute('aria-expanded','false');island.textContent='';const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>t.classList.remove('on'),2400)}
-function egg(k,m){if(eggs.has(k))return;eggs.add(k);say(m);const e=$('#eg');if(e)e.textContent=eggs.size+' de 4';if(k==='cine'){scr.classList.add('cine');setTimeout(()=>scr.classList.remove('cine'),3500)}if(k==='lock')$('#lt').classList.add('sh');persist()}
+function egg(k,m){if(eggs.has(k))return;eggs.add(k);say(m);const e=$('#eg');if(e)e.textContent=eggs.size+' de 3';if(k==='cine'){scr.classList.add('cine');setTimeout(()=>scr.classList.remove('cine'),3500)}if(k==='lock')$('#lt').classList.add('sh');persist()}
 const link=id=>location.href.split('#')[0]+(id?'#'+id:'');
 function copy(id){const u=link(id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>say('Enlace copiado'),()=>say(u))}
 let readingHistory=false;
@@ -62,13 +65,13 @@ function persist(){try{localStorage.setItem('bcm.os.preferences',JSON.stringify(
 function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c('sw-on')||c('p-np')||c('p-cc');
  lock.inert=!lk;island.inert=lk;home.inert=dock.inert=$('#pill').inert=lk||!!cur||ov;$('#srch').inert=!c('sr-on');$('#sw').inert=!c('sw-on');$('#np').inert=!c('p-np');$('#cc').inert=!c('p-cc');
  APPS.forEach(i=>{$('#a-'+i).inert=cur!==i||ov||lk});$$('.sb button').forEach(b=>b.inert=lk);$('#hb').inert=lk;document.body.classList.toggle('lite',ST.lite);scr.classList.toggle('torch',ST.torch);$('#dim').style.opacity=(100-ST.br)/100;
- $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!ST[b.dataset.t]));$$('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===scr.dataset.wp));$$('[data-br]').forEach(i=>i.value=ST.br);syncLab();
+ $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!ST[b.dataset.t]));$$('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===scr.dataset.wp));$$('[data-br]').forEach(i=>i.value=ST.br);
  const visible=cur==='reloj'&&!ov&&!lk&&!document.hidden;
  if(visible!==clockVisible){clockVisible=visible;clock.watch(visible?$('#a-reloj .sc'):null)}}
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):$('#pill')).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
 function unlock(){try{sessionStorage.setItem('bcm.unlocked','1')}catch{}scr.classList.remove('lk');sync();home.focus({preventScroll:true})}
-function render(id,v){if(id==='lab'){cancelAnimationFrame(labFrame);labResume=null;stopReaction?.();stopReaction=null;}const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;if(id==='calculadora')wireCalculator(s);if(id==='lab'&&v==='cristal')orb($('.arena',s));if(id==='lab'&&v==='reflejos')react($('.arena',s));sync()}
+function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync()}
 function closeApp(){if(!cur)return;const a=$('#a-'+cur);
  const icon=$('#grid [data-open="'+cur+'"],#dock [data-open="'+cur+'"]');
  if(icon){
@@ -122,24 +125,7 @@ function live(box, address, embed=false){
  }
  const external=document.createElement('a');external.className='btn pri';external.href=url.href;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Abrir sitio original ↗';box.append(external);
 }
-/* BCM Lab */
-let labFrame=0,labResume=null,stopReaction=null;
-function labVisible(box){return !document.hidden && box.isConnected && cur==='lab' && !$('#a-lab').inert}
-function resumeLab(){cancelAnimationFrame(labFrame);if(labResume)labFrame=requestAnimationFrame(labResume)}
-function syncLab(){resumeLab();stopReaction?.()}
 document.addEventListener('visibilitychange',sync);
-function orb(box){const b=$('.orb',box),h=$('#hits');let x=40,y=20,vx=3,vy=0,d=null,n=0;
- b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;b.setPointerCapture(e.pointerId);d={id:e.pointerId,time:e.timeStamp,ox:e.clientX-x,oy:e.clientY-y,lx:e.clientX,ly:e.clientY}};
- b.onpointermove=e=>{if(d?.id!==e.pointerId)return;const dt=Math.max(8,e.timeStamp-d.time);vx=clamp((e.clientX-d.lx)*16/dt,-40,40);vy=clamp((e.clientY-d.ly)*16/dt,-40,40);d.time=e.timeStamp;d.lx=e.clientX;d.ly=e.clientY;x=e.clientX-d.ox;y=e.clientY-d.oy};
- b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(d?.id===e.pointerId)d=null};
- const bn=v=>{if(Math.abs(v)>2){n++;h.textContent='Rebotes: '+n;if(n===15)egg('orb','Descubrimiento: la esfera aprobó física')}return -v*.85};
- let previousFrame=0;
- labResume=function f(time){if(!box.isConnected)return;if(!labVisible(box)){previousFrame=0;return}const step=clamp((time-(previousFrame||time-16.67))/16.67,0,2);previousFrame=time;const W=Math.max(0,box.clientWidth-68),H=Math.max(0,box.clientHeight-68);
-  if(!d){x+=vx*step;y+=vy*step;vy+=.4*step;vx*=.995**step;if(x<0){x=0;vx=bn(vx)}if(x>W){x=W;vx=bn(vx)}if(y<0){y=0;vy=bn(vy)}if(y>H){y=H;vy=Math.abs(vy)>2?bn(vy):0}}
-  b.style.transform=`translate(${x}px,${y}px)`;labFrame=requestAnimationFrame(f)};resumeLab()}
-function react(box){const t=$('.tgt',box),o=$('#out');let st,on=false,best=null,tm;try{best=Number(localStorage.getItem('bcm.reaction.best'))||null}catch{};const set=(f,ms)=>{clearTimeout(tm);tm=setTimeout(f,ms)};
- const arm=()=>{if(!labVisible(box))return;on=false;t.className='tgt';o.textContent='Espera la luz…';set(()=>{if(!labVisible(box))return;on=true;t.classList.add('lit');st=performance.now()},800+Math.random()*2200)};
- t.onclick=()=>{if(on){const ms=Math.round(performance.now()-st);best=best===null?ms:Math.min(best,ms);try{localStorage.setItem('bcm.reaction.best',best)}catch{}o.textContent=ms+' ms · mejor '+best+' ms';on=false;t.className='tgt';set(arm,1300)}else{o.textContent='Muy pronto. Otra vez.';set(arm,900)}};stopReaction=()=>{if(!labVisible(box)){clearTimeout(tm);tm=0;on=false;t.className='tgt'}else if(!tm)arm()};arm()}
 /* gestos */
 function drag(el,up,cap=true){
  let start;
@@ -192,7 +178,6 @@ track(lock,{
   if(intent||lockOffset)settleLock(!canceled&&(lockOffset>=context.height*.35||(lockOffset>30&&velocity<-.65)),context.height,-velocity);
  },
 });
-$('#go').addEventListener('click',()=>{stopLock();settleLock(true,scr.clientHeight)});
 
 function paintPanel(state,value){
  state.value=value;
@@ -312,7 +297,7 @@ scr.addEventListener('click',e=>{
  if(time){clock.action(time.dataset.time,$('#a-reloj .sc'));return}
  if(e.target.closest('[data-lock]')){
   goHome();try{sessionStorage.removeItem('bcm.unlocked')}catch{}
-  scr.classList.add('lk');sync();$('#go').focus({preventScroll:true});return;
+  scr.classList.add('lk');sync();lock.focus({preventScroll:true});return;
  }
  const t=e.target.closest('[data-open],[data-back],[data-view],[data-tab],[data-wp],[data-t],[data-live],[data-copy],[data-share],[data-kill],[data-ver]');if(!t)return;const d=t.dataset;
  if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(cur,'');else if(d.view!==undefined)render(cur,d.view);
@@ -335,6 +320,7 @@ addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|T
  if(k==='h')goHome();else if(k==='r')switchOpen();else if(k==='/'){e.preventDefault();srch()}else if(k==='n')pan('np');else if(k==='c')pan('cc')});
 let raf=0;addEventListener('pointermove',e=>{if(raf||ST.lite||e.pointerType!=='mouse'||!matchMedia('(min-width:601px)').matches)return;raf=requestAnimationFrame(()=>{raf=0;const r=scr.getBoundingClientRect();scr.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');scr.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%')})});
 /* arranque */
+$('#project-count').textContent=projects.length;
 const layout=createLayout({
  grid:$('#grid'),dock,home,defaults:{grid:G,dock:D},
  icon:(id,inDock=false)=>`<button class="ic" data-open="${id}"${inDock?` aria-label="${plain(id)}"`:''}>${tile(id)}${inDock?'':`<span>${N[id]}</span>`}</button>`,
@@ -351,7 +337,7 @@ try{
   if(Number.isInteger(saved.wp)&&saved.wp>=0&&saved.wp<4)scr.dataset.wp=saved.wp;
   if(Number.isFinite(saved.br))ST.br=Math.max(30,Math.min(100,saved.br));
   if(typeof saved.lite==='boolean')ST.lite=saved.lite;
-  if(Array.isArray(saved.eggs))for(const id of saved.eggs)if(['lock','orb','cine','bcm'].includes(id))eggs.add(id);
+  if(Array.isArray(saved.eggs))for(const id of saved.eggs)if(['lock','cine','bcm'].includes(id))eggs.add(id);
   if(eggs.has('lock'))$('#lt').classList.add('sh');
  }
 }catch{}
