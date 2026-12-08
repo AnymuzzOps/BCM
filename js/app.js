@@ -14,11 +14,10 @@ const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.
 const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclipse','Pearl','Aurora'];
 const SHOTS=["./images/myr-consultores.webp"];
 const P={'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
-archivos:'<path d="M3.5 8a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
 ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'};
-const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',archivos:'Archivos',ajustes:'Ajustes'};
-const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',archivos:'documentos',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],APPS=[...G,'instagram'];
+const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',ajustes:'Ajustes'};
+const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
+const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],APPS=[...G,'instagram'];
 for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
 K.store='trabajos web portafolio';
 N.noticias='Noticias';K.noticias='actualidad prensa';
@@ -36,17 +35,13 @@ const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Ins
   '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3.5 20.3l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round"/><path fill="#fff" d="M8.3 7.1c.3-.2.8-.3 1 .1l1 2c.1.3 0 .5-.3.8l-.5.6c.7 1.5 1.9 2.7 3.5 3.3l.6-.8c.2-.3.5-.4.8-.2l2 1c.3.2.2.7 0 1.1-.5 1-1.6 1.4-2.6 1.2-3-.6-6.1-3.5-6.6-6.3-.2-1.1.2-2.2 1.1-2.8Z"/>']
 ].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
 const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
-const ABOUT='Soy Benjamín Corrales Mira, apasionado por el desarrollo web y la creación de soluciones digitales. Mi objetivo es ayudar a negocios y profesionales a construir una presencia online moderna, atractiva y funcional.';
-const F={perfil:['Perfil.txt','Benjamín Corrales Mira\nDesarrollo web\n\n'+ABOUT],areas:['Áreas de trabajo.txt',S.map(s=>s.join('\n')).join('\n\n')]};
 const ST={lite:false,torch:false,br:100},eggs=new Set();let cur=null,rec=[],view={},last=0;
-const row=(k,t,s)=>`<button class="row" data-view="${k}"><span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
 const V={
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
 <div data-pane="v"><div class="pv" id="pv" tabindex="0" role="region" aria-label="Captura desplazable del proyecto">${SHOTS.length?SHOTS.map(s=>`<img alt="Captura completa de M&amp;R Consultores" width="1895" height="6637" decoding="async" src="${s}">`).join(''):'<div class="shot">Aquí irá una captura real desplazable de myrconsultores.cl. Todavía no hay una cargada.</div>'}</div><a class="btn pri" href="${MR}" target="_blank" rel="noopener">Sitio original ↗</a></div>
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
 'sobre-mi':()=>aboutView({whatsapp,linkedin}),
 servicios:()=>`<h2>Servicios</h2><p class="mu">Tipos de sitios web que he desarrollado o que forman parte de mi enfoque de trabajo.</p>${S.map(([t,d])=>`<details class="row"><summary><b>${t}</b></summary><p class="mu">${d}</p></details>`).join('')}`,
-archivos:v=>v==='p'?`<h2>Proyectos</h2><button class="row" data-open="mr">${tile('mr')}<span><b>M&amp;R Consultores.url</b><small>Abrir en BCM OS</small></span></button>`:F[v]?`<h2>${F[v][0]}</h2><pre>${F[v][1]}</pre>`:`<h2>Archivos</h2>${row('p','Proyectos','Carpeta')}${row('perfil','Perfil.txt','Documento')}${row('areas','Áreas de trabajo.txt','Documento')}`,
 ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
 <button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
 <label class="row"><b>Brillo</b><input type="range" min="30" max="100" data-br aria-label="Brillo"></label>
@@ -113,7 +108,7 @@ function switchOpen(){
   const source=$('#a-'+id+' .sc'),excerpt=document.createElement('span');
   excerpt.textContent=source.querySelector('h2')?.textContent||plain(id);
   const copy=document.createElement('small');
-  copy.textContent=(source.querySelector('p,.url,pre')?.textContent||'').trim().slice(0,130);
+  copy.textContent=(source.querySelector('p,.url')?.textContent||'').trim().slice(0,130);
   if(id==='mr'||id==='store'){const image=document.createElement('img');image.src='./images/myr-portada.webp';image.alt='';launch.append(image)}
   launch.append(excerpt,copy);
   const close=document.createElement('button');close.className='x';close.dataset.kill=id;close.textContent='✕';close.setAttribute('aria-label','Cerrar '+plain(id));

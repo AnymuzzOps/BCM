@@ -70,7 +70,6 @@ details.row{display:block}summary{cursor:pointer}details p{margin:8px 0 0}
 .shot{border:1px dashed #555;border-radius:14px;padding:26px 14px;text-align:center;color:var(--mute);font-size:13px;margin-bottom:12px}
 .pv img{width:100%;border-radius:10px;margin-bottom:8px}
 .av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:600;margin-bottom:12px}
-pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:#d0d0d5}
 .sws{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
 .sws button{width:54px;height:78px;border-radius:12px;border:2px solid transparent;background:#181819 var(--wallpaper-thumb) center/cover no-repeat}
 .sws button[data-wp="0"]{--wallpaper-thumb:url('../images/wallpapers/v2/midnight-horizon-thumb.webp')}
