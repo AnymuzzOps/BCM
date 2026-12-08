@@ -16,7 +16,7 @@ RSS = (
     ('Chile Desarrollo Sustentable', 'https://www.chiledesarrollosustentable.cl/feed/'),
     ('Ciencia en Chile', 'https://www.cienciaenchile.cl/feed/'),
     ('Ministerio de las Culturas', 'https://www.cultura.gob.cl/feed/'),
-    ('Ministerio de Educación', 'https://www.mineduc.cl/feed/'),
+    ('Dirección de Educación Pública', 'https://educacionpublica.gob.cl/feed/'),
     ('Cooperativa', 'https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml'),
     ('La Tercera', 'https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml'),
 )
@@ -38,7 +38,7 @@ LOCAL = re.compile(
     r'araucania|atacama|tarapaca|aysen|chilo[eé]|valdivia|puerto montt|puerto varas|punta arenas|'
     r'rapa nui|san pedro de atacama|\bconcepcion\b|\bchiloe\b|\bcurico\b|\btalca\b|'
     r'\brancagua\b|iquique|arica y parinacota|\bnuble\b|region metropolitana|\bu\. de chile\b|'
-    r'\buc chile\b|\busach\b|la roja\b|team chile|chilecompra'
+    r'\buc chile\b|\busach\b|la roja\b|team chile|chilecompra|ministerio de las culturas|direccion de educacion publica'
 )
 EXCLUDED = re.compile(
     r'\bpolicial|homicid|asesinat|femicid|\bcrimen|\bcrimenes|\btragedia|\bmuert[eoas]|'
@@ -92,7 +92,13 @@ def rss_entries(source, address):
         with urlopen(request, timeout=12) as response:
             if not same_publisher(response.geturl(), address):
                 raise ValueError('redirección a un dominio ajeno')
-            root = ET.fromstring(response.read(2_000_000))
+            payload = response.read(2_000_000).lstrip()
+            try:
+                root = ET.fromstring(payload)
+            except ET.ParseError:
+                # Some publishers send bare ampersands in otherwise valid XML.
+                escaped = re.sub(rb'&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)', b'&amp;', payload)
+                root = ET.fromstring(escaped)
     except (OSError, ET.ParseError, ValueError) as error:
         print(f'{source}: {error}', file=sys.stderr)
         return []
