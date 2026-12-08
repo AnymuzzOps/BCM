@@ -51,8 +51,10 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .tl{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;font-style:normal;font-weight:600;font-size:14px;transition:transform .2s;flex:none}
 .tl svg{width:28px;height:28px}
 .ic:active .tl{transform:scale(.88)}
-.dock{position:absolute;z-index:8;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--sbm) + 28px);display:flex;gap:14px;padding:10px 14px;border-radius:30px}
-.dock .tl{width:52px;height:52px}
+.dock{position:absolute;z-index:8;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 16px);bottom:calc(var(--sbm) + 32px);display:flex;gap:clamp(5px,2vw,10px);padding:10px clamp(8px,2vw,14px);border-radius:30px}
+.dock .ic{flex:0 1 52px;width:52px;min-width:0;text-decoration:none}
+.dock .tl{width:100%;height:auto;aspect-ratio:1}
+.dock .tl svg{max-width:74%;height:auto}
 .pill{position:absolute;z-index:8;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--sbm) + 112px);padding:7px 20px;border-radius:99px;font-size:12px}
 .app{position:absolute;z-index:20;inset:0;background:#0b0b0c;border-radius:50px;transform:scale(.1);opacity:0;pointer-events:none;overflow:hidden;transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .3s,border-radius .55s}
 .app.open{transform:none;opacity:1;pointer-events:auto;border-radius:0}
@@ -221,6 +223,8 @@ input[type=range]{width:100%}
 /* Instagram is the only app-specific brand accent. */
 .instagram-mark,.instagram-action,.instagram-name{--instagram-gradient:radial-gradient(circle at 27% 105%,#fdf497 0%,#fd5949 31%,#d6249f 61%,#285aeb 100%)}
 .instagram-mark.glass,.lite .instagram-mark.glass,.instagram-action{background:var(--instagram-gradient);color:white}
+.whatsapp-mark.glass,.lite .whatsapp-mark.glass{background:linear-gradient(155deg,#29d664,#0ba94d)}
+.gmail-mark.glass,.lite .gmail-mark.glass{background:linear-gradient(155deg,#fff,#e6e8eb)}
 .instagram-profile{border-radius:22px;padding:20px}
 .instagram-name{font-size:24px;font-weight:750;background:var(--instagram-gradient);background-clip:text;-webkit-background-clip:text;color:transparent}
 .instagram-action:disabled{opacity:.65;cursor:default}
@@ -286,7 +290,8 @@ input[type=range]{width:100%}
  #home #grid .tl svg,.dock .tl svg{width:22px;height:22px}
  #layout-done{grid-column:1/-1;justify-self:center;margin:0}
  .dock{bottom:var(--land-dock-bottom);height:var(--land-dock-height);padding:5px 10px;gap:10px}
- .dock .tl{width:var(--land-dock-icon);height:var(--land-dock-icon);border-radius:12px}
+ .dock .ic{flex-basis:var(--land-dock-icon);width:var(--land-dock-icon)}
+ .dock .tl{border-radius:12px}
  .pill{bottom:var(--land-search-bottom);padding:4px 16px}
  .hb{height:24px;padding-bottom:5px}
 
