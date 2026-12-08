@@ -95,6 +95,7 @@ try {
   </div>
   </div><div class="grab" id="g2"></div></section>
  <section class="lock" id="lock" tabindex="-1" aria-label="Pantalla de bloqueo"><div class="mu" id="ld"></div><div class="lt" id="lt">--:--</div>
+  <div id="lock-verification" hidden><p role="status">No pudimos completar la verificación de seguridad.</p><button type="button" class="btn">Reintentar</button></div>
   <div class="hint"><span class="touch-lock-hint">Desliza hacia arriba o pulsa Enter</span><span class="desktop-lock-hint" aria-label="Deslizar hacia arriba o pulsar Enter">Deslizar</span></div></section>
  <button class="hb" id="hb" aria-label="Inicio. Desliza hacia arriba o doble clic para apps recientes"></button>
  <div class="tc"></div><div class="dim" id="dim"></div><div class="gloss"></div><div class="boot">
@@ -102,10 +103,15 @@ try {
    <div class="boot-logo" aria-hidden="true">BCM</div>
    <div class="boot-name">BCM OS</div>
    <progress class="boot-progress" aria-label="Carga de BCM OS"></progress>
+   <div id="boot-turnstile" hidden></div>
+   <p id="boot-verification" role="status"></p>
    <p class="boot-status" role="status">Iniciando BCM OS…</p>
   </div>
  </div>
 </div></div></main>
-<script type="module" src="js/app.js" onerror="document.documentElement.classList.remove('booting')"></script>
+<script type="module">
+const entry = document.documentElement.hasAttribute('data-bcm-turnstile') ? './js/turnstile-boot.js' : './js/app.js';
+import(entry).catch(() => document.documentElement.classList.remove('booting'));
+</script>
 </body>
 </html>

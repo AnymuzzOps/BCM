@@ -53,3 +53,11 @@ Configura `instagramUrl` en `js/apps.js` con el enlace HTTPS al perfil
 profesional. El acceso se habilita al ingresar la URL. Añade las futuras
 entradas al arreglo `projects` del mismo archivo. Una entrada con `app`
 abre una aplicación interna. Las demás enlazan al sitio del proyecto.
+
+### Cloudflare Pages y Turnstile
+
+1. Despliega la raíz del repositorio como sitio estático en Cloudflare Pages, con la carpeta `functions/` en la raíz del proyecto y `_routes.json` en la salida. No se requiere un comando de compilación.
+2. En Cloudflare Turnstile, crea un widget de tipo **No interactivo** y autoriza los nombres de host de Pages en los que lo usarás. Configura `TURNSTILE_SITE_KEY` como variable de Pages y `TURNSTILE_SECRET_KEY` como secreto. Configura los entornos Preview y Production por separado cuando corresponda.
+3. Configura el límite de uso de Pages Functions para que el sitio falle de forma cerrada si alcanza la cuota. Comprueba en un despliegue de prueba que `/js/app.js` devuelve 403 en una sesión nueva y se puede cargar tras completar el arranque.
+
+El HTML de arranque es público. Las funciones protegen los módulos de BCM OS y las dos imágenes de la vista previa del proyecto. La cookie de sesión es propia del host, dura 12 horas y se invalida al rotar el secreto. Si la comprobación falla, la pantalla de bloqueo presenta un reintento. En GitHub Pages, el arranque sigue siendo estático. Las Pages Functions y la verificación solo se ejecutan en Cloudflare Pages. El service worker de Cloudflare conserva la instalación de la PWA y deja las rutas protegidas bajo control del servidor.
