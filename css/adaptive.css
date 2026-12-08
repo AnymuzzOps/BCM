@@ -20,7 +20,7 @@
 }
 [data-os="tablet"] .home:has(.wg[hidden]){grid-template-columns:1fr}
 [data-os="tablet"] .home .wg{margin:0}
-[data-os="tablet"] .home .w{min-height:112px;padding:13px 16px;border-radius:24px}
+[data-os="tablet"] .home .w{min-height:112px;padding:13px 16px;border-radius:var(--bcm-radius-widget)}
 [data-os="tablet"] .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 12px}
 [data-os="tablet"] .isl[aria-disabled=true]{display:none}
 [data-os="tablet"] .home:focus{outline:none}
@@ -74,7 +74,7 @@
 }
 [data-os="desktop"] .home:focus{outline:none}
 [data-os="desktop"] .home .wg{gap:var(--desktop-widget-gap);margin:0 0 var(--desktop-space-lg)}
-[data-os="desktop"] .home .w{min-height:var(--desktop-widget-height);border-radius:var(--desktop-radius-card);padding:var(--desktop-space-md);font-size:var(--desktop-text-small)}
+[data-os="desktop"] .home .w{min-height:var(--desktop-widget-height);border-radius:var(--bcm-radius-widget);padding:var(--desktop-space-md);font-size:var(--desktop-text-small)}
 [data-os="desktop"] .home .clock-widget{align-content:center}
 [data-os="mobile"] .home .clock-widget{place-content:center;text-align:center}
 [data-os="desktop"] .home :is(.w,#weather-widget) big{font-size:var(--desktop-widget-value)}

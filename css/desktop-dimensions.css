@@ -10,9 +10,9 @@
  --desktop-space-md:14px;
  --desktop-space-lg:20px;
  --desktop-space-xl:26px;
- --desktop-radius-control:10px;
- --desktop-radius-card:22px;
- --desktop-radius-window:22px;
+ --desktop-radius-control:var(--bcm-radius-control);
+ --desktop-radius-card:var(--bcm-radius-card);
+ --desktop-radius-window:var(--bcm-radius-window);
  --desktop-top-bar:52px;
  --desktop-title-bar:48px;
  --desktop-window-control:17px;
