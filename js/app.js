@@ -1,3 +1,5 @@
+import { createArcade } from './arcade.js';
+import { updateCities, worldClock, paintClock as repaintClock } from './world-clock.js';
 import { createLayout } from './layout.js';
 import { additions, projects, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
@@ -23,8 +25,10 @@ const contactShortcuts=[
  ['WhatsApp','https://wa.me/56984643518','whatsapp-mark',
   '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3.5 20.3l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round"/><path fill="#fff" d="M8.3 7.1c.3-.2.8-.3 1 .1l1 2c.1.3 0 .5-.3.8l-.5.6c.7 1.5 1.9 2.7 3.5 3.3l.6-.8c.2-.3.5-.4.8-.2l2 1c.3.2.2.7 0 1.1-.5 1-1.6 1.4-2.6 1.2-3-.6-6.1-3.5-6.6-6.3-.2-1.1.2-2.2 1.1-2.8Z"/>'],
  ['Gmail','mailto:benjamincorrales20@gmail.com','gmail-mark',
-  '<path fill="#4285f4" d="M2 7.8 5.8 10.6V19H3.2A1.2 1.2 0 0 1 2 17.8Z"/><path fill="#34a853" d="m18.2 10.6 3.8-2.8v10a1.2 1.2 0 0 1-1.2 1.2h-2.6Z"/><path fill="#ea4335" d="M5.8 5.5 12 10.1l6.2-4.6v5.1L12 15.2l-6.2-4.6Z"/><path fill="#fbbc04" d="m18.2 5.5 1.5-1.1A1.45 1.45 0 0 1 22 5.6v2.2l-3.8 2.8Z"/><path fill="#c5221f" d="M2 5.6a1.45 1.45 0 0 1 2.3-1.2l1.5 1.1v5.1L2 7.8Z"/>']
-].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name==='WhatsApp'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
+  '<path fill="#4285f4" d="M2 7.8 5.8 10.6V19H3.2A1.2 1.2 0 0 1 2 17.8Z"/><path fill="#34a853" d="m18.2 10.6 3.8-2.8v10a1.2 1.2 0 0 1-1.2 1.2h-2.6Z"/><path fill="#ea4335" d="M5.8 5.5 12 10.1l6.2-4.6v5.1L12 15.2l-6.2-4.6Z"/><path fill="#fbbc04" d="m18.2 5.5 1.5-1.1A1.45 1.45 0 0 1 22 5.6v2.2l-3.8 2.8Z"/><path fill="#c5221f" d="M2 5.6a1.45 1.45 0 0 1 2.3-1.2l1.5 1.1v5.1L2 7.8Z"/>'],
+ ['LinkedIn','https://www.linkedin.com/in/benjam%C3%ADn-corrales?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios','linkedin-mark',
+  '<path fill="#fff" d="M4 9h3.6v11H4Zm1.8-5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM10 9h3.5v1.5A4 4 0 0 1 17 8.7c3 0 4 1.7 4 4.6V20h-3.6v-6c0-1.5-.5-2.2-1.7-2.2-1.3 0-2.1.9-2.1 2.4V20H10Z"/>']
+].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
 const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
 const ABOUT='Soy Benjamín Corrales Mira, apasionado por el desarrollo web y la creación de soluciones digitales. Mi objetivo es ayudar a negocios y profesionales a construir una presencia online moderna, atractiva y funcional.';
 const F={perfil:['Perfil.txt','Benjamín Corrales Mira\nDesarrollo web\n\n'+ABOUT],areas:['Áreas de trabajo.txt',S.map(s=>s.join('\n')).join('\n\n')]};
@@ -52,7 +56,7 @@ ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws"
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
-const clock=createClock(say);
+const clock=createClock(say),arcade=createArcade();
 let clockVisible=false;
 /* utilidades */
 const island=$('#island');
@@ -76,11 +80,13 @@ function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c
  APPS.forEach(i=>{$('#a-'+i).inert=cur!==i||ov||lk});$$('.sb button').forEach(b=>b.inert=lk);$('#hb').inert=lk;document.body.classList.toggle('lite',ST.lite);scr.classList.toggle('torch',ST.torch);$('#dim').style.opacity=(100-ST.br)/100;
  $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!ST[b.dataset.t]));$$('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===scr.dataset.wp));$$('[data-br]').forEach(i=>i.value=ST.br);
  const visible=cur==='reloj'&&!ov&&!lk&&!document.hidden;
- if(visible!==clockVisible){clockVisible=visible;clock.watch(visible?$('#a-reloj .sc'):null)}}
+ if(visible!==clockVisible){clockVisible=visible;clock.watch(visible?$('#a-reloj .sc'):null)}
+ arcade.watch(cur==='juegos'&&!ov&&!lk&&!document.hidden?$('#a-juegos .sc'):null)
+}
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):$('#pill')).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
 function unlock(){try{sessionStorage.setItem('bcm.unlocked','1')}catch{}scr.classList.remove('lk');sync();home.focus({preventScroll:true})}
-function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync()}
+function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v&&id!=='juegos'?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync()}
 function closeApp(){if(!cur)return;const a=$('#a-'+cur);
  const icon=$('#grid [data-open="'+cur+'"],#dock [data-open="'+cur+'"]');
  if(icon){
@@ -302,6 +308,8 @@ $('#scrim').onclick=()=>{closeAll();sync();restoreFocus()};$('#pill').onclick=sr
 scr.addEventListener('click',e=>{
  const action=e.target.closest('[data-layout]')?.dataset.layout;
  if(action){layout.action(action);if(action==='edit')goHome();else render('ajustes');return}
+ const city=e.target.closest('[data-city-remove]');
+ if(city){updateCities(city.dataset.cityRemove,false);refreshWorldClock();return}
  const time=e.target.closest('[data-time]');
  if(time){clock.action(time.dataset.time,$('#a-reloj .sc'));return}
  if(e.target.closest('[data-lock]')){
@@ -321,7 +329,15 @@ scr.addEventListener('click',e=>{
 let ver=0;
 scr.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-br]')){ST.br=+t.value;sync();persist()}if(t.id==='q'){const q=norm(t.value.trim());fill(q);if(q==='bcm'){egg('bcm','Descubrimiento: hola, BCM');scr.dataset.wp=(+scr.dataset.wp+1)%WALLPAPERS.length;sync();persist()}}});
 scr.addEventListener('change',e=>{if(e.target.matches('[data-folder-choice]')&&e.target.value){layout.add(e.target.value);render('ajustes')}});
-scr.addEventListener('submit',e=>{e.preventDefault();if(!e.target.matches('[data-url]'))return;let v=$('#u').value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;try{v=new URL(v).href}catch(x){return say('Dirección no válida')}live($('#bw'),v)});
+function refreshWorldClock(){
+ const root=$('#a-reloj .sc'), old=$('.world-clock',root);
+ old.outerHTML=worldClock();
+ repaintClock(root,new Date());
+ $('.world-clock select',root)?.focus({preventScroll:true});
+}
+scr.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.matches('[data-city-form]')){updateCities(new FormData(e.target).get('zone'),true);refreshWorldClock();return}
+if(!e.target.matches('[data-url]'))return;let v=$('#u').value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;try{v=new URL(v).href}catch(x){return say('Dirección no válida')}live($('#bw'),v)});
 addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|TEXTAREA/.test(e.target.tagName);
  if(c('lk')){if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();stopLock();settleLock(true,scr.clientHeight)}return}
  if(e.key==='Enter'&&e.target.id==='q'){const b=$('#res [data-open]');if(b)b.click();return}
