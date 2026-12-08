@@ -41,9 +41,10 @@ export function createRenderer(atlas){
   draw(tiles, screen, light){
    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
    gl.uniform2f(u.uSize,screen.width,screen.height);
-   gl.uniform2f(u.uLight,light.x,light.y);
    for(const tile of tiles){
     const {x,y,width,height,box,radii,tint,material,pressed}=tile;
+    const reflection=tile.light||light;
+    gl.uniform2f(u.uLight,reflection.x,reflection.y);
     gl.viewport(x,edge-y-height,width,height);
     gl.uniform4f(u.uBox,...box);
     gl.uniform4fv(u.uCorners,radii);

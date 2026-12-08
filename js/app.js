@@ -4,6 +4,7 @@ import { createNews, newsView } from './news.js';
 import { createWeather, weatherView } from './weather.js';
 import { createArcade } from './arcade.js';
 import { updateCities, worldClock, paintClock as repaintClock } from './world-clock.js';
+import { createAdaptive } from './adaptive.js';
 import { createLayout } from './layout.js';
 import { additions, projects, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
@@ -48,12 +49,17 @@ mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
 'sobre-mi':()=>aboutView({whatsapp,linkedin}),
 servicios:view=>servicesView(view,projects),
-ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
-<button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
+ajustes:()=>`<div class="settings-layout"><nav class="settings-sidebar" aria-label="Categorías de Ajustes">
+ <button type="button" data-settings-jump="settings-wallpaper">Fondo de pantalla</button>
+ <button type="button" data-settings-jump="settings-display">Pantalla</button>
+ <button type="button" data-settings-jump="settings-info">Sistema</button>
+ <button type="button" data-settings-jump="settings-layout">Distribución</button></nav>
+ <div class="settings-content"><h2>Ajustes</h2><p class="mu" tabindex="-1" id="settings-wallpaper">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
+<button class="row" id="settings-display" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
 <label class="row"><b>Brillo</b><input type="range" min="30" max="100" data-br aria-label="Brillo"></label>
-<button class="row" data-ver><span><b>Acerca de BCM OS</b><small>Versión 1.1</small></span></button>
+<button class="row" id="settings-info" data-ver><span><b>Acerca de BCM OS</b><small>Versión 1.1</small></span></button>
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
-<div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`};
+<div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div><div id="settings-layout" tabindex="-1">${layout.controls()}</div></div></div>`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
 V.noticias=newsView;V.clima=weatherView;
 const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'));
@@ -76,21 +82,32 @@ function sh(id){if(readingHistory||location.href===link(id))return;history.pushS
 function fromHash(){readingHistory=true;try{let id=location.hash.slice(1);if(id==='clima'&&!history.state?.fromWeatherWidget){id='';history.replaceState(null,'',link(id))}if(id==='proyectos')id='store';else if(id==='store'||id==='bsmt'){id='store';history.replaceState(null,'',link(id))}if(APPS.includes(id)){if(id!==cur)openApp(id)}else if(cur)goHome()}finally{readingHistory=false}}
 function persist(){try{localStorage.setItem('bcm.os.preferences',JSON.stringify({wp:+scr.dataset.wp,br:ST.br,lite:ST.lite,eggs:[...eggs]}))}catch{}}
 function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c('sw-on')||c('p-np')||c('p-cc');
- lock.inert=!lk;island.inert=lk;home.inert=dock.inert=lk||!!cur||ov;$('#srch').inert=!c('sr-on');$('#sw').inert=!c('sw-on');$('#np').inert=!c('p-np');$('#cc').inert=!c('p-cc');
- APPS.forEach(i=>{$('#a-'+i).inert=cur!==i||ov||lk});$$('.sb button').forEach(b=>b.inert=lk);$('#hb').inert=lk;document.body.classList.toggle('lite',ST.lite);scr.classList.toggle('torch',ST.torch);$('#dim').style.opacity=(100-ST.br)/100;
+ lock.inert=!lk;island.inert=lk;home.inert=dock.inert=lk||(!adaptive.desktop&&!!cur)||ov;$('#desktop-menu').inert=lk;$('#tablet-search').inert=lk||!!cur||ov;$('#srch').inert=!c('sr-on');$('#sw').inert=!c('sw-on');$('#np').inert=!c('p-np');$('#cc').inert=!c('p-cc');
+ const visibleApp=id=>adaptive.desktop?adaptive.state(id)==='open':cur===id;
+ APPS.forEach(id=>{
+  const app=$('#a-'+id),visible=visibleApp(id);
+  if(adaptive.desktop)app.classList.toggle('open',visible);
+  app.inert=!visible||ov||lk;
+ });
+ $('#active-app').textContent=cur?plain(cur):'';
+ for(const button of $$('.desktop-dock-apps [data-open]',dock)){
+  const state=adaptive.state(button.dataset.open);
+  button.dataset.running=String(state!=='closed');
+  if(button.dataset.open===cur)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
+ }$$('.sb button').forEach(b=>b.inert=lk);$('#hb').inert=lk;document.body.classList.toggle('lite',ST.lite);scr.classList.toggle('torch',ST.torch);$('#dim').style.opacity=(100-ST.br)/100;
  $$('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!ST[b.dataset.t]));$$('[data-wp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wp===scr.dataset.wp));$$('[data-br]').forEach(i=>i.value=ST.br);
- const visible=cur==='reloj'&&!ov&&!lk&&!document.hidden;
+ const visible=visibleApp('reloj')&&!ov&&!lk&&!document.hidden;
  if(visible!==clockVisible){clockVisible=visible;clock.watch(visible?$('#a-reloj .sc'):null)}
  const foreground=!ov&&!lk&&!document.hidden;
  arcade.watch(cur==='juegos'&&foreground?$('#a-juegos .sc'):null);
- news.watch(cur==='noticias'&&foreground?$('#a-noticias .sc'):null);
- weather.watch(cur==='clima'&&foreground?$('#a-clima .sc'):null,!lk&&!document.hidden);
+ news.watch(visibleApp('noticias')&&foreground?$('#a-noticias .sc'):null);
+ weather.watch(visibleApp('clima')&&foreground?$('#a-clima .sc'):null,!lk&&!document.hidden);
 }
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):home).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
 function unlock(){try{sessionStorage.setItem('bcm.unlocked','1')}catch{}scr.classList.remove('lk');sync();home.focus({preventScroll:true})}
 function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v&&id!=='juegos'&&id!=='servicios'?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync();if(id==='servicios'&&cur===id)s.querySelector('h2').focus({preventScroll:true})}
-function closeApp(){if(!cur)return;const a=$('#a-'+cur);
+function closeApp(){if(!cur)return;if(adaptive.desktop){windowAction(cur,'close');return}const a=$('#a-'+cur);
  const icon=$('#grid [data-open="'+cur+'"],#dock [data-open="'+cur+'"]');
  if(icon){
   const from=icon.getBoundingClientRect(),screen=scr.getBoundingClientRect();
@@ -98,13 +115,37 @@ function closeApp(){if(!cur)return;const a=$('#a-'+cur);
  }a.classList.remove('open');cur=null;scr.classList.remove('inapp');sh('');sync()}
 function openApp(id,el){if(!APPS.includes(id))return;closeAll();unlock();const a=$('#a-'+id);
  if(!a.dataset.r){render(id);a.dataset.r=1}
+ if(adaptive.desktop){adaptive.open(id);activateWindow(id);return}
  if(cur&&cur!==id)$('#a-'+cur).classList.remove('open');
  if(id!=='clima')rec=[id,...rec.filter(x=>x!==id)];const s=scr.getBoundingClientRect(),r=(el&&el.isConnected?el:home).getBoundingClientRect();
  a.style.transformOrigin=el?`${r.left+r.width/2-s.left}px ${r.top+r.height/2-s.top}px`:'50% 85%';
  a.getBoundingClientRect();a.classList.add('open');scr.classList.add('inapp');cur=id;sh(id);sync();$('.sc',a).focus({preventScroll:true})}
-function goHome(){closeAll();closeApp();sync();restoreFocus()}
+function activateWindow(id,focus=true){
+ if(cur!==id||focus){
+  adaptive.focus(id);cur=id;sh(id);sync();
+ }
+ if(focus)$('#a-'+id+' .sc').focus({preventScroll:true});
+}
+function windowAction(id,command){
+ if(!adaptive.desktop)return;
+ if(command==='maximize'){activateWindow(id,false);adaptive.maximize(id);return}
+ if(command==='minimize')adaptive.park(id);
+ else adaptive.dismiss(id);
+ if(cur===id){
+  cur=adaptive.foremost();sh(cur||'');sync();restoreFocus();
+ }else sync();
+}
+function goHome(){
+ closeAll();
+ if(adaptive.desktop){
+  for(const id of APPS)if(adaptive.state(id)==='open')adaptive.park(id);
+  cur=null;sh('');sync();restoreFocus();return;
+ }
+ closeApp();sync();restoreFocus();
+}
 function kill(id){rec=rec.filter(x=>x!==id);const a=$('#a-'+id);delete a.dataset.r;if(cur===id)closeApp();switchOpen()}
 function switchOpen(){
+ if(adaptive.desktop){srch();return}
  closeAll();if(cur)closeApp();
  const cards=$('#cards');cards.replaceChildren();
  for(const id of rec){
@@ -290,15 +331,28 @@ track(cards,{
 cards.addEventListener('keydown',e=>{const c=e.target.closest('[data-card]');if(!c)return;if(e.key==='Enter')openApp(c.dataset.card,c);if(e.key==='Delete'||e.key==='Backspace')kill(c.dataset.card)});
 $('#sw').addEventListener('click',e=>{if(scr.classList.contains('sw-on')&&(e.target.id==='sw'||e.target.id==='cards'))goHome()});
 $('#scrim').onclick=()=>{closeAll();sync();restoreFocus()};
+$('#srch').addEventListener('click',e=>{if(adaptive.desktop&&e.target===$('#srch')){closeAll();sync();restoreFocus()}});
 /* delegación */
 scr.addEventListener('click',e=>{
+ const system=e.target.closest('[data-system]')?.dataset.system;
+ if(system){
+  if(system==='home')goHome();
+  if(system==='unlock'){stopLock();settleLock(true,scr.clientHeight)}
+  if(system==='search')srch();
+  if(system==='notifications')pan('np');
+  if(system==='control')pan('cc');
+  return;
+ }
+ const section=e.target.closest('[data-settings-jump]')?.dataset.settingsJump;
+ if(section){const target=document.getElementById(section);target.scrollIntoView({block:'start'});target.focus({preventScroll:true});return}
  const action=e.target.closest('[data-layout]')?.dataset.layout;
  if(action){layout.action(action);if(action==='edit')goHome();else render('ajustes');return}
  const city=e.target.closest('[data-city-remove]');
  if(city){updateCities(city.dataset.cityRemove,false);refreshWorldClock();return}
  const t=e.target.closest('[data-open],[data-back],[data-view],[data-tab],[data-wp],[data-t],[data-copy],[data-share],[data-kill],[data-ver]');if(!t)return;const d=t.dataset;
  if(d.open==='instagram'&&instagramProfile){window.open(instagramProfile,'_blank','noopener,noreferrer');return}
- if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(cur,'');else if(d.view!==undefined)render(cur,d.view);
+ const appId=t.closest('.app')?.id.slice(2)||cur;
+ if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(appId,'');else if(d.view!==undefined)render(appId,d.view);
  else if(d.tab){const a=t.closest('.app');$$('[data-tab]',a).forEach(b=>b.classList.toggle('on',b===t));$$('[data-pane]',a).forEach(p=>p.hidden=p.dataset.pane!==d.tab)}
  else if(d.wp!==undefined){scr.dataset.wp=d.wp;sync();persist()}
  else if(d.t){if(d.t==='wp')scr.dataset.wp=(+scr.dataset.wp+1)%WALLPAPERS.length;else if(d.t==='link')copy(cur||'');else if(d.t==='cine'){ST.cine=!ST.cine;scr.classList.toggle('cinematic',ST.cine)}else ST[d.t]=!ST[d.t];sync();persist()}
@@ -325,19 +379,38 @@ addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|T
  if(c('lk')){if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();stopLock();settleLock(true,scr.clientHeight)}return}
  if(e.key==='Enter'&&e.target.id==='q'){const b=$('#res [data-open]');if(b)b.click();return}
  if(e.key==='Escape'){if(c('sr-on')||c('sw-on')||c('p-np')||c('p-cc')){closeAll();sync();restoreFocus()}else if(cur&&view[cur])render(cur,'');else goHome();return}
+ if(adaptive.desktop&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();srch();return}
  if(inp||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k==='h')goHome();else if(k==='r')switchOpen();else if(k==='/'){e.preventDefault();srch()}else if(k==='n')pan('np');else if(k==='c')pan('cc')});
-let raf=0;addEventListener('pointermove',e=>{if(raf||ST.lite||e.pointerType!=='mouse'||!matchMedia('(min-width:601px)').matches)return;raf=requestAnimationFrame(()=>{raf=0;const r=scr.getBoundingClientRect();scr.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');scr.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%')})});
+let raf=0;addEventListener('pointermove',e=>{if(raf||ST.lite||document.documentElement.dataset.os==='desktop'||e.pointerType!=='mouse'||!matchMedia('(min-width:601px)').matches)return;raf=requestAnimationFrame(()=>{raf=0;const r=scr.getBoundingClientRect();scr.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');scr.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%')})});
 /* arranque */
 $('#project-count').textContent=projects.length;
+const adaptive=createAdaptive(scr,{activate:activateWindow,action:windowAction,change(next){
+ if(next==='desktop'){
+  if(cur)adaptive.open(cur);
+  scr.classList.remove('inapp');
+ }else{
+  for(const id of APPS)$('#a-'+id).classList.toggle('open',cur===id);
+  scr.classList.toggle('inapp',!!cur);
+ }
+ sync();
+}});
+const desktopShortcuts='<span class="desktop-dock-apps">'+G.map(id=>
+ `<button class="ic" data-open="${id}" aria-label="${plain(id)}" data-label="${plain(id)}">${tile(id)}</button>`
+).join('')+'</span>';
 const layout=createLayout({
- grid:$('#grid'),dock,home,defaults:{grid:G},contactShortcuts,
+ grid:$('#grid'),dock,home,defaults:{grid:G},contactShortcuts:desktopShortcuts+contactShortcuts,
  icon:(id,inDock=false)=>`<button class="ic" data-open="${id}"${inDock?` aria-label="${plain(id)}"`:''}>${tile(id)}${inDock?'':`<span>${N[id]}</span>`}</button>`,
 });
-APPS.forEach(i=>{const a=document.createElement('div');a.className='app glass-enhanced';a.id='a-'+i;a.setAttribute('role','dialog');a.setAttribute('aria-label',plain(i));a.innerHTML='<div class="sc" tabindex="-1"></div>';$('#apps').appendChild(a)});
+APPS.forEach(i=>{const a=document.createElement('div');a.className='app glass-enhanced';a.id='a-'+i;a.setAttribute('role','dialog');a.setAttribute('aria-label',plain(i));a.innerHTML='<div class="sc" tabindex="-1"></div>';$('#apps').appendChild(a);adaptive.register(i,a,plain(i))});
+adaptive.init();
 function tick(){const d=new Date(),t=d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false}),f=d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
- $('#clk').textContent=t;$('#lt').textContent=t;$('#wt').textContent=t;$('#ld').textContent=f;$('#wd').textContent=f}
+ $('#clk').textContent=t;$('#lt').textContent=t;$('#wt').textContent=t;$('#ld').textContent=f;$('#wd').textContent=f;
+ $('#desktop-time').textContent=t;
+ $('#desktop-date').textContent=d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'});
+}
 tick();setInterval(tick,15000);
+new MutationObserver(()=>{$('#desktop-weather').textContent=$('#weather-brief').textContent}).observe($('#weather-brief'),{childList:true,characterData:true,subtree:true});
 if(matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.hardwareConcurrency||8)<=2)ST.lite=true;
 
 try{

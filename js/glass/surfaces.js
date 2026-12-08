@@ -9,7 +9,7 @@ const surfaces={
 };
 const homes=[['.dock',surfaces.dock],['.home .w',surfaces.widget]];
 const serviceSelector='.services-card,.services-feature';
-const lensSelector='.dock,.home .w,.pan,.services-card,.services-feature';
+const lensSelector='.dock,.home .w,.pan,.services-card,.services-feature,.desktop-menu,.launcher';
 const neutralStops=[[0,'#0009'],[.30,'#0006'],[.57,'transparent'],[.78,'#0002'],[1,'#000a']];
 const pearlStops=[[0,'#000c'],[.27,'#000b'],[.56,'#0009'],[.74,'#0004'],[.83,'#0005'],[1,'#000c']];
 const pearlLandscapeStops=[[0,'#000b'],[.58,'#0009'],[1,'#000b']];
@@ -54,14 +54,19 @@ export function installGlass(screen){
  const app=screen.querySelector('#a-servicios');
  const panels=[[screen.querySelector('#np'),surfaces.panel],[screen.querySelector('#cc'),surfaces.control]];
  const scroll=app.querySelector('.sc');
+ const menu=screen.querySelector('.desktop-menu'),launcher=screen.querySelector('.launcher');
+ const desktop=()=>document.documentElement.dataset.os==='desktop';
+ const homeTargets=()=>homes.flatMap(([selector,material])=> [...screen.querySelectorAll(selector)].map(element=>[element,material,'home']));
+ const serviceTargets=()=>[...scroll.querySelectorAll(serviceSelector)].map(element=>[element,surfaces.service,'service']);
  const displays=new Map();
  let background;
  let renderer, unavailable=false, lost=false, frame=0, idleTimer, scrolling=false;
  let textureKey='',light,press;
+ let fingerprints=new WeakMap();
 
  function clear(){
   for(const [element,canvas] of displays){element.classList.remove('optical-glass');canvas.remove()}
-  displays.clear();
+  displays.clear();fingerprints=new WeakMap();
  }
  function schedule(){
   if(!frame&&!document.hidden&&!unavailable&&!lost)frame=requestAnimationFrame(draw);
@@ -103,16 +108,20 @@ export function installGlass(screen){
  }
  function targets(){
   const classes=screen.classList;
-  if(classes.contains('panel-motion'))return panels;
-  if(classes.contains('p-np'))return [panels[0]];
-  if(classes.contains('p-cc'))return [panels[1]];
-  if(classes.contains('lk')||classes.contains('lock-motion')||
-     classes.contains('sw-on')||classes.contains('sr-on'))return [];
-  if(classes.contains('inapp')){
-   if(!app.classList.contains('open')||scrolling)return [];
-   return [...scroll.querySelectorAll(serviceSelector)].map(element=>[element,surfaces.service]);
+  if(classes.contains('lk')||classes.contains('lock-motion'))return [];
+  const visiblePanels=(classes.contains('panel-motion')?panels:
+   classes.contains('p-np')?[panels[0]]:classes.contains('p-cc')?[panels[1]]:[])
+   .map(([element,material])=>[element,material,'panel']);
+  if(desktop()){
+   const windows=[...screen.querySelectorAll('.app.open')].map(element=>[element,surfaces.panel,'home']);
+   return [...homeTargets(),[menu,surfaces.dock,'home'],...windows,...visiblePanels,
+    ...(classes.contains('sr-on')?[[launcher,surfaces.control,'panel']]:[]),
+    ...(app.classList.contains('open')&&!scrolling?serviceTargets():[])];
   }
-  return homes.flatMap(([selector,material])=> [...screen.querySelectorAll(selector)].map(element=>[element,material]));
+  if(visiblePanels.length)return visiblePanels;
+  if(classes.contains('sw-on')||classes.contains('sr-on'))return [];
+  if(classes.contains('inapp'))return app.classList.contains('open')&&!scrolling?serviceTargets():[];
+  return homeTargets();
  }
  function draw(){
   frame=0;
@@ -123,15 +132,19 @@ export function installGlass(screen){
   }
   const root=screen.getBoundingClientRect();
   const section=scroll.getBoundingClientRect();
+  const wide=desktop();
+  const density=wide ? .6 : coarse.matches ? .72 : 1;
+  const backdrop=wide?[root.width,root.height,screen.dataset.wp,getComputedStyle(wallpaper).backgroundPositionY]:[];
   const tiles=[];
-  for(const [element,material] of targets()){
+  for(const [element,material,kind] of targets()){
+   if(wide&&element.closest('.app[data-moving]')&&displays.has(element))continue;
    const parent=material===surfaces.service?app:material===surfaces.widget?home:element;
    const moving=animating(parent)||(parent!==element&&animating(element));
    if(moving&&displays.has(element))continue;
    const position=element.getBoundingClientRect();
    if(!position.width||!position.height)continue;
    let box=relative(position,root);
-   if(material===surfaces.panel||material===surfaces.control){
+   if(element.matches('.pan')){
     // The panel carries its open-position texture throughout the slide.
     box=[element.offsetLeft,element.offsetTop,position.width,position.height];
    }else if(material===surfaces.service||material===surfaces.widget){
@@ -140,47 +153,64 @@ export function installGlass(screen){
     const bounds=parent.getBoundingClientRect();
     const sx=parent.offsetWidth/bounds.width,sy=parent.offsetHeight/bounds.height;
     if(!Number.isFinite(sx)||!Number.isFinite(sy))continue;
-    box=[(position.left-bounds.left)*sx,(position.top-bounds.top)*sy,position.width*sx,position.height*sy];
+    const left=desktop()?(parent===home?bounds.left-root.left:parent.offsetLeft):0;
+    const top=desktop()?(parent===home?bounds.top-root.top:parent.offsetTop):0;
+    box=[left+(position.left-bounds.left)*sx,top+(position.top-bounds.top)*sy,position.width*sx,position.height*sy];
    }else if(moving){
     // Dock and search animate individually rather than inside the home layer.
     box=[element.offsetLeft,element.offsetTop,element.offsetWidth,element.offsetHeight];
    }
-   if(material!==surfaces.panel&&material!==surfaces.control&&
+   if(!element.matches('.pan')&&
       (box[0]+box[2]<=0||box[0]>=root.width||box[1]+box[3]<=0||box[1]>=root.height))continue;
    const style=getComputedStyle(element);
    const tint=(style.getPropertyValue('--service-dark')||style.getPropertyValue('--weather-tint')).trim();
-   tiles.push({element,material,box,pressed:press===element,
+   const tile={element,material,kind,box,pressed:press===element,
     radii:['TopLeft','TopRight','BottomRight','BottomLeft'].map(side=>parseFloat(style['border'+side+'Radius'])||0),
-    tint:rgb(/^#[0-9a-f]{6}$/i.test(tint)?tint:material.color)});
+    tint:rgb(/^#[0-9a-f]{6}$/i.test(tint)?tint:material.color)};
+   // Desktop updates only regions whose geometry, backdrop or own light changed.
+   const cursor=light&&(!wide||light.target===element)?{x:light.x-root.left,y:light.y-root.top}:null;
+   tile.light=cursor;
+   if(wide){
+    tile.signature=[...backdrop,kind,...box.map(value=>Math.round(value*2)/2),...tile.radii,...tile.tint,
+     tile.pressed,cursor?.x,cursor?.y].join('|');
+    if(displays.has(element)&&fingerprints.get(element)===tile.signature)continue;
+   }else fingerprints.delete(element);
+   tiles.push(tile);
   }
   if(!tiles.length)return
   try{
    if(!renderer)renderer=createRenderer(atlas);
    if(!renderer){unavailable=true;clear();return}
-   const first=tiles[0].material;
-   if(!scene(root,first===surfaces.service?'service':first===surfaces.panel||first===surfaces.control?'panel':'home')||
-      !pack(tiles,renderer.edge,coarse.matches?.72:1))return
-   renderer.draw(tiles,root, light ? {x:light.x-root.left,y:light.y-root.top} : {x:root.width*.24,y:0});
-   // Keep existing tiles mounted until their replacements are ready. During a
-   // transition CSS composites the last good bitmap with its owning surface.
-   for(const {element,x,y,width,height} of tiles){
-    let canvas=displays.get(element);
-    const replace=!canvas||canvas.width!==width||canvas.height!==height;
-    if(replace){
-     canvas=document.createElement('canvas');canvas.className='optical-glass-layer';
-     canvas.setAttribute('aria-hidden','true');
-     canvas.width=width;canvas.height=height;
+   const groups=new Map();
+   for(const tile of tiles){
+    if(!groups.has(tile.kind))groups.set(tile.kind,[]);
+    groups.get(tile.kind).push(tile);
+   }
+   for(const [kind,batch] of groups){
+    if(!scene(root,kind)||!pack(batch,renderer.edge,density))continue;
+    renderer.draw(batch,root,{x:root.width*.24,y:0});
+    // Keep existing tiles mounted until their replacements are ready. During a
+    // transition CSS composites the last good bitmap with its owning surface.
+    for(const {element,x,y,width,height,signature} of batch){
+     let canvas=displays.get(element);
+     const replace=!canvas||canvas.width!==width||canvas.height!==height;
+     if(replace){
+      canvas=document.createElement('canvas');canvas.className='optical-glass-layer';
+      canvas.setAttribute('aria-hidden','true');
+      canvas.width=width;canvas.height=height;
+     }
+     const ctx=canvas.getContext('2d');
+     ctx.globalCompositeOperation='copy';
+     ctx.drawImage(atlas,x,y,width,height,0,0,width,height);
+     if(replace){
+      const previous=displays.get(element);
+      if(previous)previous.replaceWith(canvas);
+      else element.prepend(canvas);
+      displays.set(element,canvas);
+     }
+     if(signature)fingerprints.set(element,signature);
+     if(!element.classList.contains('optical-glass'))element.classList.add('optical-glass');
     }
-    const ctx=canvas.getContext('2d');
-    ctx.globalCompositeOperation='copy';
-    ctx.drawImage(atlas,x,y,width,height,0,0,width,height);
-    if(replace){
-     const previous=displays.get(element);
-     if(previous)previous.replaceWith(canvas);
-     else element.prepend(canvas);
-     displays.set(element,canvas);
-    }
-    element.classList.add('optical-glass');
    }
   }catch{unavailable=true;clear()}
  }
@@ -191,7 +221,9 @@ export function installGlass(screen){
  const observe=new MutationObserver(schedule);
  observe.observe(screen,{attributes:true,attributeFilter:['class','data-wp']});
  observe.observe(document.body,{attributes:true,attributeFilter:['class']});
- observe.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ observe.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-os']});
+ for(const element of screen.querySelectorAll('.app'))observe.observe(element,{attributes:true,attributeFilter:['class','data-maximized']});
+ screen.addEventListener('glass-layout',schedule);
  observe.observe(screen.querySelector('#weather-widget'),{attributes:true,attributeFilter:['data-weather-theme']});
  new MutationObserver(events=>{
   if(events.some(event=>[...event.addedNodes,...event.removedNodes]
@@ -203,7 +235,7 @@ export function installGlass(screen){
  for(const preference of [motion,transparency,coarse])preference.addEventListener('change',schedule);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  for(const event of ['transitionend','transitioncancel','animationend','animationcancel']){
-  screen.addEventListener(event,e=>{if(e.target.matches(lensSelector+',#a-servicios,.home'))schedule()});
+  screen.addEventListener(event,e=>{if(e.target.matches(lensSelector+',.app,.home'))schedule()});
  }
  scroll.addEventListener('scroll',()=>{
   scrolling=true;clearTimeout(idleTimer);
@@ -211,13 +243,15 @@ export function installGlass(screen){
  },{passive:true});
  screen.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||!displays.size)return;
-  if(light&&Math.hypot(light.x-e.clientX,light.y-e.clientY)<4)return;
-  light={x:e.clientX,y:e.clientY};schedule();
+  const target=desktop()?e.target.closest(lensSelector):null;
+  if(desktop()&&!target&&!light)return;
+  if(light&&light.target===target&&Math.hypot(light.x-e.clientX,light.y-e.clientY)<4)return;
+  light=desktop()&&!target?null:{x:e.clientX,y:e.clientY,target};schedule();
  },{passive:true});
  screen.addEventListener('pointerleave',()=>{if(light){light=null;schedule()}});
  screen.addEventListener('pointerdown',e=>{
   press=e.target.closest(lensSelector);
-  if(press){light={x:e.clientX,y:e.clientY};schedule()}
+  if(press){light={x:e.clientX,y:e.clientY,target:press};schedule()}
  },{passive:true});
  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>{
   if(press){press=null;schedule()}
