@@ -1,6 +1,6 @@
 import { vertex, fragment } from './shader.js';
 
-const names = ['uBack','uSize','uTextureSize','uLight','uBox','uCorners','uTint','uDepth','uBend','uTintAmount','uOpacity','uPress'];
+const names = ['uBack','uSize','uTextureSize','uLight','uBox','uCorners','uTint','uDepth','uBend','uBlur','uSaturation','uSpecular','uTintAmount','uOpacity','uPress'];
 
 export function createRenderer(atlas){
  const gl=atlas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:false});
@@ -50,6 +50,9 @@ export function createRenderer(atlas){
     gl.uniform3fv(u.uTint,tint);
     gl.uniform1f(u.uDepth,material.depth);
     gl.uniform1f(u.uBend,material.bend);
+    gl.uniform1f(u.uBlur,material.blur);
+    gl.uniform1f(u.uSaturation,material.saturation);
+    gl.uniform1f(u.uSpecular,material.specular);
     gl.uniform1f(u.uTintAmount,material.tint);
     gl.uniform1f(u.uOpacity,material.opacity);
     gl.uniform1f(u.uPress,pressed?1:0);

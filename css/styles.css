@@ -712,3 +712,51 @@ body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tin
 @media (prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce){
  .optical-glass-layer{display:none}
 }
+
+/* The transparent body leaves the bend and highlights to the shader where available. */
+body:not(.lite) :is(.dock.glass-deep,:where(.home) .w.glass-enhanced,.pill.glass){
+ --glass-tint:#0c18221c;
+ --glass-blur:4px;
+ --glass-saturation:1.08;
+ --glass-light:#f3f8ff22;
+ --glass-rim:#dcecff1e;
+ --glass-depth:0 9px 21px #040a143d;
+ box-shadow:inset 0 1px #fbfdff55,inset 0 -1px #c7e1ff24,inset 1px 0 #fff1,var(--glass-depth)
+}
+body:not(.lite) .dock.glass-deep{--glass-tint:#0b182217;--glass-blur:3px}
+body:not(.lite) .pan.glass-deep{
+ --glass-tint:#0a142376;--glass-blur:8px;--glass-saturation:1.06;--glass-rim:#d8e9ff24;
+ --glass-light:#f7faff22;
+ box-shadow:inset 0 1px #f9fcff51,inset 0 -1px #d8ebff26,0 10px 25px #03081361
+}
+body:not(.lite) #cc.glass-deep{--glass-tint:#0a14236b}
+body:not(.lite) #weather-widget.glass-enhanced{--glass-tint:color-mix(in srgb,var(--weather-tint) 10%,#0c18221c)}
+body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep,.pill.glass){--glass-tint:#0b172a46}
+body:not(.lite) .services-page :is(.services-card,.services-feature){
+ --glass-tint:color-mix(in srgb,var(--service-dark) 54%,transparent);
+ --glass-light:color-mix(in srgb,var(--service) 16%,transparent);
+ --glass-rim:color-mix(in srgb,var(--service) 19%,transparent);
+ box-shadow:inset 0 1px #ebf4ff35,inset 0 -1px #d5e9ff18,0 7px 19px #04081244
+}
+body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){
+ background:linear-gradient(154deg,#eaf5ff1b,transparent 51%,#b7d8ff0b),
+  color-mix(in srgb,var(--tile-tint) 15%,#0b142465);
+ border-color:#e4f1ff27;
+ box-shadow:inset 0 1px #f6fbff3b,inset 0 -1px #deebff20,0 6px 16px #03071252
+}
+body:not(.lite) :is(.dock,.home .w,.pill,.pan,.services-card,.services-feature).optical-glass{
+ --glass-light:#eef6ff0b;
+ --glass-rim:#edf6ff11;
+ box-shadow:0 8px 18px #040a143d;
+}
+body:not(.lite) :is(.dock,.home .w,.pill):hover{--glass-light:#f3f8ff29}
+@media (prefers-reduced-transparency:reduce){
+ body:not(.lite) :is(.dock.glass-deep,.pan.glass-deep,.home .w.glass-enhanced,#weather-widget.glass-enhanced,.pill.glass),
+ body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep,.pill.glass){
+  --glass-tint:#151c28;
+ }
+ body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){
+  background:#202735;
+ }
+ body:not(.lite) .services-page :is(.services-card,.services-feature){--glass-tint:var(--service-dark)}
+}
