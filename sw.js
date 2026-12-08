@@ -1,11 +1,21 @@
-const version = 'bcm-os-v1.1-4';
+const version = 'bcm-os-v1.1-5';
 const base = new URL(self.registration.scope);
 const shell = ['./','./index.html','./css/styles.css','./js/app.js','./js/gestures.js','./js/apps.js','./js/layout.js','./manifest.webmanifest','./images/bcm-os.svg','./images/bcm-os-192.png','./images/bcm-os-512.png'];
-const wallpapers = ['liquid-titanium','midnight','monochrome','prism','obsidian','pearl']
- .map(name=>`./images/wallpapers/${name}.webp`);
-const images = ['./images/myr-consultores.webp','./images/myr-portada.webp',...wallpapers];
-const scopeUrls = new Set([...shell,...images].map(path=>new URL(path,base).href));
-self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll([...shell,...wallpapers]))));
+const wallpapers = ['midnight-horizon','titanium-architecture','dark-prism','eclipse','pearl','aurora'];
+const wallpaperUrl = (name, suffix='') => new URL(`./images/wallpapers/v2/${name}${suffix}.webp`,base).href;
+const wallpaperPreviews = new Map(wallpapers.flatMap(name=>[
+ [wallpaperUrl(name,'-720'),wallpaperUrl(name,'-thumb')],
+ [wallpaperUrl(name),wallpaperUrl(name,'-thumb')]
+]));
+const images = ['./images/myr-consultores.webp','./images/myr-portada.webp'];
+const scopeUrls = new Set([
+ ...[...shell,...images].map(path=>new URL(path,base).href),
+ ...wallpaperPreviews.keys(),
+ ...wallpaperPreviews.values()
+]);
+self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>
+ cache.addAll([...shell,wallpaperUrl(wallpapers[0],'-720'),...new Set(wallpaperPreviews.values())])
+)));
 self.addEventListener('activate',event=>event.waitUntil(
  caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('bcm-os-')&&key!==version).map(key=>caches.delete(key))))
 ));
@@ -22,7 +32,9 @@ self.addEventListener('fetch',event=>{
    if(response.ok&&!response.redirected)await cache.put(url.href,response.clone());
    return response;
   }catch{
-   return await cache.match(url.href) || Response.error();
+   const cached = await cache.match(url.href);
+   const preview = wallpaperPreviews.get(url.href);
+   return cached || (preview && await cache.match(preview)) || Response.error();
   }
  })());
 });
