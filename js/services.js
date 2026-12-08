@@ -134,9 +134,14 @@ function quoteView(selected){
 }
 
 export function servicesView(view, projects){
- if(view==='cotizar'||view.startsWith('cotizar/'))return quoteView(getService(view.split('/')[1]));
  const service=getService(view);
- return service ? detailView(service,projects) : catalogView();
+ const quote=view==='cotizar'||view.startsWith('cotizar/');
+ const content=quote?quoteView(getService(view.split('/')[1])):service?detailView(service,projects):catalogView();
+ const sidebar=`<nav class="services-sidebar" aria-label="Catálogo de servicios">
+  <button type="button" data-back${!view?' aria-current="true"':''}>Catálogo</button>
+  ${catalog.map(item=>`<button type="button" data-view="${item.id}"${item===service?' aria-current="true"':''}>${item.name}</button>`).join('')}
+ </nav>`;
+ return sidebar+content;
 }
 
 export function submitServiceQuote(form, whatsapp){

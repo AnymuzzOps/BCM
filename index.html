@@ -30,6 +30,7 @@ try {
 } catch {}
 </script>
 <link rel="stylesheet" href="css/styles.css">
+ <link rel="stylesheet" href="./css/adaptive.css">
 </head>
 <body>
 <h1 class="sr">Benjamín Corrales Mira · Portafolio de desarrollo web</h1>
@@ -50,6 +51,11 @@ try {
 <main class="room"><div class="dev"><div class="scr lk" id="scr" data-wp="0">
  <div class="wp"></div><button class="isl" id="island" aria-label="Actividad del sistema" aria-expanded="false" aria-disabled="true" tabindex="-1"></button>
  <div class="sb"><button id="b1" aria-label="Centro de notificaciones"><span id="clk">--:--</span></button><button id="b2" aria-label="Centro de control">BCM OS<i class="bat"></i></button></div>
+ <nav class="desktop-menu glass glass-deep" id="desktop-menu" aria-label="Barra del sistema">
+  <div><strong>BCM OS</strong><button type="button" data-system="home">Inicio</button><button type="button" data-system="search">Aplicaciones</button><span id="active-app"></span></div>
+  <div><span id="desktop-date"></span><time id="desktop-time"></time><button type="button" data-open="clima" aria-label="Abrir Clima" id="desktop-weather">—</button><button type="button" data-system="notifications" aria-label="Centro de notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3h4"/></svg></button><button type="button" data-system="control" aria-label="Centro de control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg></button></div>
+ </nav>
+ <button type="button" class="tablet-search glass glass-enhanced" id="tablet-search" data-system="search">Buscar</button>
  <div class="toast glass" id="toast" role="status"></div>
  <section class="home" id="home" tabindex="-1" aria-label="Pantalla de inicio">
   <div class="wg">
@@ -67,7 +73,7 @@ try {
  <div id="apps"></div>
  <dialog id="folder" class="glass"><h2>Carpeta</h2><div class="grid"></div><button class="btn" data-close-folder>Cerrar</button></dialog>
  <div class="ov" id="sw" tabindex="-1" aria-label="Aplicaciones recientes"><div id="cards"></div></div>
- <div class="ov" id="srch"><input id="q" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones" autocomplete="off"><div id="res"></div></div>
+ <div class="ov" id="srch"><div class="launcher glass-enhanced"><input id="q" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones" autocomplete="off"><div id="res"></div></div></div>
  <div class="scrim" id="scrim"></div>
  <section class="pan glass glass-deep" id="np" tabindex="-1" aria-label="Notificaciones"><h3 data-panel-handle>Notificaciones</h3><div class="panel-scroll">
   <button class="nt" data-open="mr"><b>M&amp;R Consultores</b><small>Proyecto disponible en la app M&amp;R</small></button>
@@ -87,7 +93,7 @@ try {
   </div>
   </div><div class="grab" id="g2"></div></section>
  <section class="lock" id="lock" tabindex="-1" aria-label="Pantalla de bloqueo"><div class="mu" id="ld"></div><div class="lt" id="lt">--:--</div>
-  <div class="hint">Desliza hacia arriba o pulsa Enter</div></section>
+  <div class="hint">Desliza hacia arriba o pulsa Enter</div><button type="button" class="desktop-unlock" data-system="unlock">Entrar a BCM OS</button></section>
  <button class="hb" id="hb" aria-label="Inicio. Desliza hacia arriba o doble clic para apps recientes"></button>
  <div class="tc"></div><div class="dim" id="dim"></div><div class="gloss"></div><div class="boot">
   <div class="boot-content">
