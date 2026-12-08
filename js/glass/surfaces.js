@@ -6,11 +6,10 @@ const surfaces={
  control:{depth:29,bend:32,blur:.67,saturation:1.07,specular:1,tint:.19,opacity:.32,color:'#182638'},
  panel:{depth:26,bend:26,blur:.74,saturation:1.04,specular:.87,tint:.22,opacity:.29,color:'#1b293c'},
  service:{depth:19,bend:22,blur:.58,saturation:1.06,specular:.82,tint:.35,opacity:.47,color:'#213044'},
- button:{depth:11,bend:12,blur:.39,saturation:1.07,specular:.87,tint:.075,opacity:.39,color:'#203449'},
 };
-const homes=[['.dock',surfaces.dock],['.home .w',surfaces.widget],['.pill',surfaces.button]];
+const homes=[['.dock',surfaces.dock],['.home .w',surfaces.widget]];
 const serviceSelector='.services-card,.services-feature';
-const lensSelector='.dock,.home .w,.pill,.pan,.services-card,.services-feature';
+const lensSelector='.dock,.home .w,.pan,.services-card,.services-feature';
 const neutralStops=[[0,'#0009'],[.30,'#0006'],[.57,'transparent'],[.78,'#0002'],[1,'#000a']];
 const pearlStops=[[0,'#000c'],[.27,'#000b'],[.56,'#0009'],[.74,'#0004'],[.83,'#0005'],[1,'#000c']];
 const pearlLandscapeStops=[[0,'#000b'],[.58,'#0009'],[1,'#000b']];
