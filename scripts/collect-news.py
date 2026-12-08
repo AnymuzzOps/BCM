@@ -40,7 +40,7 @@ RULES = (
     ('Inteligencia artificial', r'inteligencia artificial|chatgpt|openai'),
     ('Deportes', r'fútbol|tenis|deport|mundial de clubes'),
     ('Economía', r'econom|inflaci|mercado financiero'),
-    ('Ciencia', r'ciencia|astronom|nasa'),
+    ('Ciencia', r'ciencia|astronom|\bnasa\b'),
     ('Tecnología', r'tecnolog|software|ciberseguridad'),
     ('Cultura', r'cultura|literatura|museo'),
     ('Entretenimiento', r'entretenimiento|cine|música'),
@@ -56,13 +56,16 @@ def rss_entries(source, address, fallback):
         print(f'{source}: {error}', file=sys.stderr)
         return []
     output = []
-    for item in root.findall('.//item')[:35]:
-        title = ' '.join((item.findtext('title') or '').split())
-        url = (item.findtext('link') or '').strip()
+    for item in root.findall('.//{*}item')[:35]:
+        title = ' '.join((item.findtext('{*}title') or '').split())
+        url = (item.findtext('{*}link') or '').strip()
         if not title or not url.startswith('https://'):
             continue
         try:
-            published = parsedate_to_datetime(item.findtext('pubDate') or '').astimezone(dt.timezone.utc)
+            rss_date = item.findtext('{*}pubDate')
+            rdf_date = item.findtext('{*}date')
+            published = (parsedate_to_datetime(rss_date) if rss_date else
+                         dt.datetime.fromisoformat(rdf_date or '')).astimezone(dt.timezone.utc)
         except (TypeError, ValueError):
             continue
         if published < dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3):
