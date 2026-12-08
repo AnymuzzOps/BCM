@@ -4,6 +4,11 @@ on:
     paths:
       - scripts/collect-news.py
       - .github/workflows/news.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/collect-news.py
+      - .github/workflows/news.yml
   schedule:
     - cron: '27 */3 * * *'
   workflow_dispatch:
