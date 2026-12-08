@@ -67,8 +67,8 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .hint{position:absolute;bottom:calc(var(--sbm) + 16px);font-size:12px;opacity:.7;animation:pl 2.4s infinite}
 @keyframes pl{50%{opacity:.25;transform:translateY(-5px)}}
 .home{position:absolute;z-index:5;inset:0;padding:calc(var(--stp) + 56px) 14px 0;touch-action:none}
-.home,.dock,.pill{transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .4s,filter .4s}
-.lk .home,.lk .dock,.lk .pill,.inapp .home,.inapp .dock,.inapp .pill,.sw-on .home,.sw-on .dock,.sw-on .pill,.sr-on .home,.sr-on .dock,.sr-on .pill{transform:scale(.93);filter:blur(7px);opacity:.45}
+.home,.dock{transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .4s,filter .4s}
+.lk .home,.lk .dock,.inapp .home,.inapp .dock,.sw-on .home,.sw-on .dock,.sr-on .home,.sr-on .dock{transform:scale(.93);filter:blur(7px);opacity:.45}
 .wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .w{border-radius:24px;padding:14px;font-size:12px;color:#d8d8dc;min-height:96px}
 .w big{display:block;font-size:36px;font-weight:300;letter-spacing:-.04em;line-height:1.1;color:#fff}
@@ -81,7 +81,6 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .dock .ic{flex:0 1 52px;width:52px;min-width:0;text-decoration:none}
 .dock .tl{width:100%;height:auto;aspect-ratio:1}
 .dock .tl svg{max-width:74%;height:auto}
-.pill{position:absolute;z-index:8;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--sbm) + 112px);padding:7px 20px;border-radius:99px;font-size:12px}
 .app{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;position:absolute;z-index:20;inset:0;background:#0b0b0c;border-radius:50px;transform:scale(.1);opacity:0;pointer-events:none;overflow:hidden;transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .3s,border-radius .55s}
 .app.open{
  background:radial-gradient(ellipse at 22% 0%,#25344b60,transparent 64%),#0a0c12e6;
@@ -193,7 +192,7 @@ input[type=range]{width:100%}
 
 /* Pointer-driven surfaces share the same progress while CSS transitions are suspended. */
 .scr.lock-motion .lock{transition:none;opacity:1}
-.scr.lock-motion :is(.home,.dock,.pill){
+.scr.lock-motion :is(.home,.dock){
  transition:none;transform:scale(calc(.93 + .07 * var(--unlock,0)));
  opacity:calc(.45 + .55 * var(--unlock,0));filter:blur(calc(7px * (1 - var(--unlock,0))))
 }
@@ -202,7 +201,7 @@ input[type=range]{width:100%}
 [data-panel-handle],.grab{touch-action:none;flex:none}
 .panel-motion .pan{transition:none}
 .panel-motion .scrim{opacity:var(--panel-progress,0);transition:none}
-.lite .scrim,.lite .ov,.lite .lock-motion :is(.home,.dock,.pill){filter:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lite .scrim,.lite .ov,.lite .lock-motion :is(.home,.dock){filter:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .app.app-peek{transition:none;transform:translateY(calc(-32px * var(--app-peek))) scale(calc(1 - .21 * var(--app-peek)));border-radius:24px}
 .recent-open{width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;overflow:hidden;border-radius:inherit}
 .recent-open img{width:100%;border-radius:9px}
@@ -244,7 +243,7 @@ input[type=range]{width:100%}
 }
 .lt:not(.sh){color:#ededf1;text-shadow:0 1px #fff8,0 5px 24px #0008}
 .lite .wp::after,.lite .cine::after{display:none}
-.lite :is(.home,.dock,.pill){filter:none}
+.lite :is(.home,.dock){filter:none}
 /* Instagram is the only app-specific brand accent. */
 .instagram-mark,.instagram-action,.instagram-name{--instagram-gradient:radial-gradient(circle at 27% 105%,#fdf497 0%,#fd5949 31%,#d6249f 61%,#285aeb 100%)}
 .instagram-mark.glass,.lite .instagram-mark.glass,.instagram-action{background:var(--instagram-gradient);color:white}
@@ -262,7 +261,7 @@ input[type=range]{width:100%}
 .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:linear-gradient(150deg,#ffffff26,transparent 45%,#0004),linear-gradient(155deg,color-mix(in srgb,var(--tile-tint) 34%,#1c1c1e),#171719 86%)}
 .lite .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:color-mix(in srgb,var(--tile-tint) 20%,#222225)}
 .ic>span,.sb button,.hint,.lock .mu{text-shadow:0 1px 4px #000,0 1px 12px #000b}
-.scr[data-wp="4"] :is(.w,.dock,.pill){--glass-tint:#080e2070}
+.scr[data-wp="4"] :is(.w,.dock){--glass-tint:#080e2070}
 
 /* Mobile landscape keeps the launcher and its fixed controls in separate bands. */
 @media (orientation:landscape) and (pointer:coarse){
@@ -277,8 +276,7 @@ input[type=range]{width:100%}
   --land-dock-bottom:calc(var(--sbm) + 25px);
   --land-dock-icon:38px;
   --land-dock-height:calc(var(--land-dock-icon) + 12px);
-  --land-search-bottom:calc(var(--land-dock-bottom) + var(--land-dock-height) + 6px);
-  --land-home-bottom:calc(var(--land-search-bottom) + 37px);
+  --land-home-bottom:calc(var(--land-dock-bottom) + var(--land-dock-height) + 6px);
  }
  .wp{background-position:center,center var(--land-wallpaper-focus,67%),center}
  .scr[data-wp="3"]{--land-wallpaper-focus:56%}
@@ -312,7 +310,6 @@ input[type=range]{width:100%}
  .dock{bottom:var(--land-dock-bottom);height:var(--land-dock-height);padding:5px 10px;gap:10px}
  .dock .ic{flex-basis:var(--land-dock-icon);width:var(--land-dock-icon)}
  .dock .tl{border-radius:12px}
- .pill{bottom:var(--land-search-bottom);padding:4px 16px}
  .hb{height:24px;padding-bottom:5px}
 
  .sc,#srch{
@@ -347,7 +344,7 @@ input[type=range]{width:100%}
 }
 
 @media (orientation:landscape) and (pointer:coarse) and (max-height:340px){
- .scr{--land-top:calc(var(--stp) + 31px);--land-dock-icon:32px;--land-search-bottom:calc(var(--land-dock-bottom) + var(--land-dock-height) + 4px);--land-home-bottom:calc(var(--land-search-bottom) + 29px)}
+ .scr{--land-top:calc(var(--stp) + 31px);--land-dock-icon:32px;--land-home-bottom:calc(var(--land-dock-bottom) + var(--land-dock-height) + 4px)}
  .home .w{padding:5px 8px}
  .home{padding:2px}
  #home #grid{gap:4px 4px}
@@ -674,7 +671,7 @@ body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tin
 .dock .tl.glass{--glass-filter:none}
 /* The app surface already samples the backdrop. Avoid re-filtering it in every card. */
 .app.open :is(.services-card,.services-feature),
-:is(.inapp,.sw-on,.sr-on) :is(.dock,.w,.pill){--glass-filter:none}
+:is(.inapp,.sw-on,.sr-on) :is(.dock,.w){--glass-filter:none}
 .pan.glass-deep{--glass-tint:#080f20a1;--glass-blur:14px}
 :not(.p-np):not(.panel-motion)>#np,:not(.p-cc):not(.panel-motion)>#cc{--glass-filter:none}
 .pan :is(.nt,.cc button:not([aria-pressed=true]),.brightness){
@@ -714,7 +711,7 @@ body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tin
 }
 
 /* The transparent body leaves the bend and highlights to the shader where available. */
-body:not(.lite) :is(.dock.glass-deep,:where(.home) .w.glass-enhanced,.pill.glass){
+body:not(.lite) :is(.dock.glass-deep,:where(.home) .w.glass-enhanced){
  --glass-tint:#0c18221c;
  --glass-blur:4px;
  --glass-saturation:1.08;
@@ -731,7 +728,7 @@ body:not(.lite) .pan.glass-deep{
 }
 body:not(.lite) #cc.glass-deep{--glass-tint:#0a14236b}
 body:not(.lite) #weather-widget.glass-enhanced{--glass-tint:color-mix(in srgb,var(--weather-tint) 10%,#0c18221c)}
-body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep,.pill.glass){--glass-tint:#0b172a46}
+body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep){--glass-tint:#0b172a46}
 body:not(.lite) .services-page :is(.services-card,.services-feature){
  --glass-tint:color-mix(in srgb,var(--service-dark) 54%,transparent);
  --glass-light:color-mix(in srgb,var(--service) 16%,transparent);
@@ -744,15 +741,15 @@ body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-
  border-color:#e4f1ff27;
  box-shadow:inset 0 1px #f6fbff3b,inset 0 -1px #deebff20,0 6px 16px #03071252
 }
-body:not(.lite) :is(.dock,.home .w,.pill,.pan,.services-card,.services-feature).optical-glass{
+body:not(.lite) :is(.dock,.home .w,.pan,.services-card,.services-feature).optical-glass{
  --glass-light:#eef6ff0b;
  --glass-rim:#edf6ff11;
  box-shadow:0 8px 18px #040a143d;
 }
-body:not(.lite) :is(.dock,.home .w,.pill):hover{--glass-light:#f3f8ff29}
+body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 @media (prefers-reduced-transparency:reduce){
- body:not(.lite) :is(.dock.glass-deep,.pan.glass-deep,.home .w.glass-enhanced,#weather-widget.glass-enhanced,.pill.glass),
- body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep,.pill.glass){
+ body:not(.lite) :is(.dock.glass-deep,.pan.glass-deep,.home .w.glass-enhanced,#weather-widget.glass-enhanced),
+ body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep){
   --glass-tint:#151c28;
  }
  body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){
