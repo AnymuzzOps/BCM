@@ -40,7 +40,10 @@ try {
  <div class="toast glass" id="toast" role="status"></div>
  <section class="home" id="home" tabindex="-1" aria-label="Pantalla de inicio">
   <div class="wg">
-   <div class="w glass wide"><span id="wd"></span><big id="wt"></big></div>
+   <div class="w glass clock-widget"><span id="wd"></span><big id="wt"></big></div>
+   <button id="weather-widget" class="w glass" data-open="clima" aria-label="Abrir Clima">
+    <span data-weather-city>Santiago</span><big data-weather-brief>—</big><span data-weather-widget-label>Ver pronóstico</span><small data-weather-range></small>
+   </button>
    <button class="w glass" data-open="mr">Proyecto<big>M&amp;R</big>Abrir app</button>
    <button class="w glass" data-open="proyectos">Proyectos<big id="project-count"></big>Portafolio profesional</button>
   </div>

@@ -1,0 +1,73 @@
+name: Actualizar Noticias
+on:
+  pull_request:
+    paths:
+      - scripts/collect-news.py
+      - .github/workflows/news.yml
+  schedule:
+    - cron: '27 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/collect-news.py > "${RUNNER_TEMP}/news.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: news
+          path: ${{ runner.temp }}/news.json
+          retention-days: 1
+  providers:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Comprobar datos y CORS de los proveedores
+        run: |
+          check() {
+            curl -fsS --max-time 20 -A 'BCM OS (https://anymuzzops.github.io/BCM/)' \
+              -H 'Origin: https://anymuzzops.github.io' -H 'Referer: https://anymuzzops.github.io/' \
+              -D headers -o response.json "$1"
+            grep -iq '^access-control-allow-origin: *\(\*\|https://anymuzzops.github.io\)' headers
+            jq -e "$2" response.json
+          }
+          check 'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-33.4489&lon=-70.6693' '.properties.timeseries | length > 0'
+          check "https://api.met.no/weatherapi/sunrise/3.0/sun?lat=-33.4489&lon=-70.6693&date=$(date -u +%F)&offset=%2B00%3A00" '.properties.sunrise.time != null'
+          check 'https://nominatim.openstreetmap.org/search?q=Santiago%2C%20Chile&format=jsonv2&featureType=city&limit=1' 'length > 0'
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: bcm-news-data
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: news
+          path: data
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Publicar solo los datos
+        working-directory: repo
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code origin refs/heads/bcm-news-data >/dev/null; then
+            git fetch origin bcm-news-data
+            git switch -c bcm-news-data FETCH_HEAD
+          else
+            git switch --orphan bcm-news-data
+          fi
+          cp ../data/news.json news.json
+          git add news.json
+          git commit -m 'Actualizar el catálogo de Noticias'
+          git push origin HEAD:refs/heads/bcm-news-data

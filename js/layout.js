@@ -1,36 +1,37 @@
 const key='bcm.os.layout';
 export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
- let state={grid:[...defaults.grid],dock:[...defaults.dock],folder:[],widgets:true};
+ let state={grid:[...defaults.grid],folder:[],widgets:true};
  try{
   const saved=JSON.parse(localStorage.getItem(key));
-  if(saved&&[...saved.grid,...saved.dock,...saved.folder].includes('lab')){
+  if(saved&&[...saved.grid,...(saved.dock||[]),...saved.folder].includes('lab')){
    for(const area of ['grid','dock','folder']){
     saved[area]=saved[area].filter(id=>id!=='calculadora').map(id=>id==='lab'?'proyectos':id==='proyectos'?'instagram':id);
    }
   }
-  if(saved&&!['grid','dock','folder'].some(area=>saved[area].includes('juegos')))saved.grid.push('juegos');
-  const ids=saved&&[...saved.grid,...saved.dock,...saved.folder];
-  const expected=[...defaults.grid,...defaults.dock];
-  if(ids?.length===expected.length&&new Set(ids).size===ids.length&&ids.every(id=>expected.includes(id))){
-   state={grid:saved.grid,dock:saved.dock,folder:saved.folder,widgets:saved.widgets!==false};
-   if(!state.dock.includes('instagram')){
-    state.grid=state.grid.filter(id=>id!=='instagram');
-    state.folder=state.folder.filter(id=>id!=='instagram');
-    state.dock.unshift('instagram');
-   }
+  if(saved){
+   const valid=new Set([...defaults.grid,'instagram']);
+   const seen=new Set();
+   const unique=ids=>ids.filter(id=>{
+    if(!valid.has(id)||seen.has(id))return false;
+    seen.add(id);return true;
+   });
+   const grid=unique(saved.grid),folder=unique(saved.folder);
+   grid.push(...unique((saved.dock||[]).filter(id=>id!=='instagram')));
+   grid.push(...defaults.grid.filter(id=>!seen.has(id)));
+   state={grid,folder,widgets:saved.widgets!==false};
   }
  }catch{}
  let editing=false,gesture,frame=0;
  const folder=document.querySelector('#folder');
  function render(){
   grid.innerHTML=state.grid.map(id=>icon(id)).join('')+(state.folder.length?'<button class="ic" data-folder><i class="glass tl">▦</i><span>Carpeta</span></button>':'');
-  dock.innerHTML=state.dock.map(id=>icon(id,true)+(id==='instagram'?contactShortcuts:'')).join('');
+  dock.innerHTML=contactShortcuts;
   home.querySelector('.wg').hidden=!state.widgets;
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
  function edit(value){
   editing=value;
-  for(const el of [grid,dock])el.toggleAttribute('data-editing',value);
+  grid.toggleAttribute('data-editing',value);
   document.querySelector('#layout-done').hidden=!value;
  }
  document.querySelector('#layout-done').onclick=()=>edit(false);
@@ -42,7 +43,8 @@ export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
  });
  folder.querySelector('[data-close-folder]').onclick=()=>folder.close();
  folder.addEventListener('click',e=>{if(e.target.closest('[data-open]'))folder.close()});
- for(const list of [grid,dock]){
+ {
+  const list=grid;
   list.addEventListener('pointerdown',e=>{
    const item=e.target.closest('.ic[data-open]');
    if(!item||!e.isPrimary||e.button!==0||gesture)return;
@@ -66,7 +68,7 @@ export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
    if(!ready||canceled)return;
    const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ic[data-open], .ic[data-folder]');
    if(!target||target.parentElement!==list||target===item)return;
-   const ids=state[list===dock?'dock':'grid'],id=item.dataset.open;
+   const ids=state.grid,id=item.dataset.open;
    if(target.hasAttribute('data-folder')){ids.splice(ids.indexOf(id),1);state.folder.push(id)}
    else if(target.dataset.open){const index=ids.indexOf(target.dataset.open);ids.splice(ids.indexOf(id),1);ids.splice(index,0,id)}
    save();render();
@@ -84,7 +86,7 @@ export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
   action(action){
    if(action==='edit'){edit(true);return}
    if(action==='widgets')state.widgets=!state.widgets;
-   if(action==='restore'){state={grid:[...defaults.grid],dock:[...defaults.dock],folder:[],widgets:true};edit(false)}
+   if(action==='restore'){state={grid:[...defaults.grid],folder:[],widgets:true};edit(false)}
    save();render();
   },
   add(id){
