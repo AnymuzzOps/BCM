@@ -31,7 +31,6 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .lt{font-size:80px;font-weight:300;letter-spacing:-.045em;line-height:1.05}
 .lt.sh{background:linear-gradient(100deg,#777 20%,#fff 50%,#777 80%);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shm 3s linear infinite}
 @keyframes shm{to{background-position:-200%}}
-.go{position:absolute;bottom:calc(var(--sbm) + 48px);padding:9px 18px;border-radius:99px;font-size:13px;text-align:center}
 .hint{position:absolute;bottom:calc(var(--sbm) + 16px);font-size:12px;opacity:.7;animation:pl 2.4s infinite}
 @keyframes pl{50%{opacity:.25;transform:translateY(-5px)}}
 .home{position:absolute;z-index:5;inset:0;padding:calc(var(--stp) + 56px) 14px 0;touch-action:none}
@@ -71,9 +70,6 @@ pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;color:#d0d0d
 .sws button:nth-child(1){background:linear-gradient(#55555a,#000)}.sws button:nth-child(2){background:linear-gradient(135deg,#f0f0f4,#09090a)}.sws button:nth-child(3){background:conic-gradient(#000,#b0b0b5,#000)}.sws button:nth-child(4){background:linear-gradient(0deg,#cfcfd4,#000)}
 .onoff::before{content:"Apagado";font-size:12px}[aria-pressed=true] .onoff::before{content:"Activado"}
 input[type=range]{width:100%}
-.arena{position:relative;height:300px;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(circle at 50% 0,#222,#050505);touch-action:none;margin-bottom:10px}
-.orb{position:absolute;left:0;top:0;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,rgba(255,255,255,.2) 35%,rgba(255,255,255,.04) 70%);box-shadow:inset 0 0 14px rgba(255,255,255,.5),0 14px 30px #000;cursor:grab;will-change:transform}
-.tgt{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:2px solid #444;background:#111;transition:.15s}.tgt.lit{background:#fff;box-shadow:0 0 60px #fff;border-color:#fff}
 .ov{position:absolute;z-index:35;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .35s}
 .sr-on #srch,.sw-on #sw{opacity:1;pointer-events:auto}
 #srch{padding:calc(var(--stp) + 56px) 18px 0;overflow:auto}#srch input{width:100%;padding:12px 18px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.1);margin-bottom:14px;-webkit-user-select:text;user-select:text}
@@ -157,9 +153,7 @@ input[type=range]{width:100%}
 @media(max-width:600px),(max-height:520px) and (pointer:coarse){.isl:not([hidden]){display:block;top:calc(var(--stp) + 39px)}}
 .isl[aria-disabled=true]{pointer-events:none}.isl[aria-disabled=true]::after{display:none}
 @media(max-width:600px),(max-height:520px) and (pointer:coarse){.isl[aria-disabled=true]{display:none}}
-.calc-screen,[data-clock]{display:block;padding:15px 0;font-variant-numeric:tabular-nums;font-size:28px;overflow-wrap:anywhere}
-.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.calc-keys button{border-radius:16px;text-align:center;min-height:46px}
+[data-clock]{display:block;padding:15px 0;font-variant-numeric:tabular-nums;font-size:28px;overflow-wrap:anywhere}
 .store img{width:100%;height:auto;border-radius:12px}
 .home{overflow-y:auto;padding-bottom:calc(var(--sbm) + 152px);scrollbar-width:none}
 .ic[data-open]{touch-action:none}
@@ -180,6 +174,10 @@ input[type=range]{width:100%}
 .lt:not(.sh){color:#ededf1;text-shadow:0 1px #fff8,0 5px 24px #0008}
 .lite .wp::after,.lite .cine::after{display:none}
 .lite :is(.home,.dock,.pill){filter:none}
-.lock-shortcuts{position:absolute;bottom:calc(var(--sbm) + 54px);left:16px;right:16px;display:flex;justify-content:space-between;gap:10px}
-.lock-shortcuts button{padding:7px 12px;border-radius:999px;font-size:11px}
-.lock-shortcuts [aria-pressed=true]{background:#e7e7ea;color:#111}
+/* Instagram is the only app-specific brand accent. */
+.instagram-mark,.instagram-action,.instagram-name{--instagram-gradient:radial-gradient(circle at 27% 105%,#fdf497 0%,#fd5949 31%,#d6249f 61%,#285aeb 100%)}
+.instagram-mark.glass,.lite .instagram-mark.glass,.instagram-action{background:var(--instagram-gradient);color:white}
+.instagram-profile{border-radius:22px;padding:20px}
+.instagram-name{font-size:24px;font-weight:750;background:var(--instagram-gradient);background-clip:text;-webkit-background-clip:text;color:transparent}
+.instagram-action:disabled{opacity:.65;cursor:default}
+.project-link{color:inherit;text-decoration:none}

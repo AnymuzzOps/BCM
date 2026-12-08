@@ -3,6 +3,11 @@ export function createLayout({grid,dock,home,defaults,icon}) {
  let state={grid:[...defaults.grid],dock:[...defaults.dock],folder:[],widgets:true};
  try{
   const saved=JSON.parse(localStorage.getItem(key));
+  if(saved&&[...saved.grid,...saved.dock,...saved.folder].includes('lab')){
+   for(const area of ['grid','dock','folder']){
+    saved[area]=saved[area].filter(id=>id!=='calculadora').map(id=>id==='lab'?'proyectos':id==='proyectos'?'instagram':id);
+   }
+  }
   const ids=saved&&[...saved.grid,...saved.dock,...saved.folder];
   const expected=[...defaults.grid,...defaults.dock];
   if(ids?.length===expected.length&&new Set(ids).size===ids.length&&ids.every(id=>expected.includes(id))){
