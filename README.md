@@ -22,3 +22,26 @@ La etiqueta `backup/pre-bcm-os-v1` identifica el sitio anterior. Para
 inspeccionarlo, usa `git switch --detach backup/pre-bcm-os-v1`. Para recuperar
 esa versión en GitHub Pages después de publicar BCM OS, revierte el commit
 de integración de BCM OS mediante un PR a `main`.
+
+## BCM OS V1.1
+
+Arrastra el bloqueo hacia arriba. Abre Notificaciones y Centro de control
+desde sus esquinas superiores y ciérralos desde el título o el agarre del
+panel. En Recientes, desplaza horizontalmente las tarjetas y arrastra una
+hacia arriba para cerrarla. Usa la barra inferior para volver al inicio o
+alternar entre apps con un gesto horizontal.
+
+Mantén presionado un icono para editar su posición, o abre **Distribución
+del escritorio** en Ajustes. Desde ahí puedes crear una carpeta, alternar
+los widgets y restaurar el orden original. **Sistema** incluye una acción
+para volver a bloquear.
+
+La PWA funciona en HTTPS y en localhost. Una primera visita en línea prepara
+la interfaz para uso sin conexión. Las imágenes de proyectos visitadas bajo
+el control del service worker también se conservan. El navegador virtual
+requiere conexión para sitios externos.
+
+`backup/bcm-os-v1.0` conserva la primera versión del sistema. Se mantienen
+los efectos CSS y el modo ligero. La integración WebGL anterior sigue
+disponible en el historial bajo licencia MIT, pero su coste de inicialización
+por software y de repintado al arrastrar desaconseja activarla en esta versión.

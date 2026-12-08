@@ -121,3 +121,65 @@ input[type=range]{width:100%}
  #q,#u{font-size:16px}
 }
 @media(max-height:550px){.home .wg{touch-action:none}}
+
+/* Pointer-driven surfaces share the same progress while CSS transitions are suspended. */
+.scr.lock-motion .lock{transition:none;opacity:1}
+.scr.lock-motion :is(.home,.dock,.pill){
+ transition:none;transform:scale(calc(.93 + .07 * var(--unlock,0)));
+ opacity:calc(.45 + .55 * var(--unlock,0));filter:blur(calc(7px * (1 - var(--unlock,0))))
+}
+.pan{display:flex;flex-direction:column;overflow:hidden}
+.panel-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
+[data-panel-handle],.grab{touch-action:none;flex:none}
+.panel-motion .pan{transition:none}
+.panel-motion .scrim{opacity:var(--panel-progress,0);transition:none;backdrop-filter:blur(calc(6px * var(--panel-progress,0)))}
+.p-np .scrim,.p-cc .scrim{backdrop-filter:blur(6px)}
+.lite .scrim,.lite .ov,.lite .lock-motion :is(.home,.dock,.pill){filter:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.app.app-peek{transition:none;transform:translateY(calc(-32px * var(--app-peek))) scale(calc(1 - .21 * var(--app-peek)));border-radius:24px}
+.recent-open{width:100%;height:100%;padding:20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;overflow:hidden;border-radius:inherit}
+.recent-open img{width:100%;border-radius:9px}
+.recent-open .tl{width:42px;height:42px}.recent-open small{color:var(--mute)}
+.cd{box-shadow:0 18px 36px #0008;perspective:600px}
+.cc{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(48px,.8fr)}
+.cc button{display:grid;justify-items:center;align-content:center;text-align:center;gap:4px;min-height:64px;padding:7px;font-size:11px;border-radius:23px}
+.cc button:active{transform:scale(.94)}
+.cc button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cc .wide{grid-column:span 3;min-height:36px}
+.brightness{grid-area:1/4/4/5;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:6px;font-size:11px;border-radius:22px;background:#ffffff12}
+.brightness input{writing-mode:vertical-lr;direction:rtl;width:28px;height:100px;accent-color:silver}
+.nt{position:relative;padding-left:40px;box-shadow:inset 0 1px #fff2}
+.nt::before{content:"";position:absolute;top:14px;left:12px;width:17px;height:17px;border:1px solid #fff6;border-radius:5px;background:linear-gradient(145deg,#ffffff35,transparent)}
+.cinematic::after{content:"";position:absolute;inset:0;z-index:73;pointer-events:none;box-shadow:inset 0 36px #000,inset 0 -32px #000}
+.isl:not([hidden]){pointer-events:auto;color:#fff;text-align:center;box-shadow:inset 0 0 0 1px #fff3;transition:width .45s cubic-bezier(.2,1.35,.4,1),height .45s cubic-bezier(.2,1.35,.4,1),transform .45s cubic-bezier(.2,1.35,.4,1)}
+.isl:not([hidden])::after{content:"";display:inline-block;background:silver;width:5px;height:5px;border-radius:50%}
+.isl[aria-expanded=true]{width:min(75%,290px);height:54px;margin-left:0;transform:translateX(-50%);padding:6px 13px;font-size:12px}
+.isl[aria-expanded=true]::after{display:none}
+@media(max-width:600px),(max-height:520px) and (pointer:coarse){.isl:not([hidden]){display:block;top:calc(var(--stp) + 39px)}}
+.isl[aria-disabled=true]{pointer-events:none}.isl[aria-disabled=true]::after{display:none}
+@media(max-width:600px),(max-height:520px) and (pointer:coarse){.isl[aria-disabled=true]{display:none}}
+.calc-screen,[data-clock]{display:block;padding:15px 0;font-variant-numeric:tabular-nums;font-size:28px;overflow-wrap:anywhere}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-keys button{border-radius:16px;text-align:center;min-height:46px}
+.store img{width:100%;height:auto;border-radius:12px}
+.home{overflow-y:auto;padding-bottom:calc(var(--sbm) + 152px);scrollbar-width:none}
+.ic[data-open]{touch-action:none}
+[data-editing] .ic .tl{animation:icon-wiggle .23s ease-in-out infinite alternate}
+@keyframes icon-wiggle{from{rotate:-2deg}to{rotate:2deg}}
+[data-editing] .icon-lift{position:relative;z-index:2;pointer-events:none}
+#layout-done{margin-top:16px}
+#folder{width:min(310px,90vw);background-color:#151516;color:#fff;border-radius:24px;padding:20px}
+#folder::backdrop{background:#0009}
+#folder .grid{margin:14px 0}
+[hidden]{display:none!important}
+.home{touch-action:pan-y}
+.home .wg{touch-action:none}
+/* The desktop-only rim leaves the original edge-to-edge mobile layout intact. */
+@media(min-width:601px) and (pointer:fine){
+ .dev{border-color:#181819;box-shadow:0 0 0 1px #666,0 0 0 3px #0d0d0d,0 45px 110px #ffffff17,0 34px 70px #000}
+}
+.lt:not(.sh){color:#ededf1;text-shadow:0 1px #fff8,0 5px 24px #0008}
+.lite .wp::after,.lite .cine::after{display:none}
+.lite :is(.home,.dock,.pill){filter:none}
+.lock-shortcuts{position:absolute;bottom:calc(var(--sbm) + 54px);left:16px;right:16px;display:flex;justify-content:space-between;gap:10px}
+.lock-shortcuts button{padding:7px 12px;border-radius:999px;font-size:11px}
+.lock-shortcuts [aria-pressed=true]{background:#e7e7ea;color:#111}
