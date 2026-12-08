@@ -16,14 +16,13 @@ RSS = (
     ('Chile Desarrollo Sustentable', 'https://www.chiledesarrollosustentable.cl/feed/'),
     ('Ciencia en Chile', 'https://www.cienciaenchile.cl/feed/'),
     ('Ministerio de las Culturas', 'https://www.cultura.gob.cl/feed/'),
-    ('Dirección de Educación Pública', 'https://educacionpublica.gob.cl/feed/'),
     ('Cooperativa', 'https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml'),
     ('La Tercera', 'https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml'),
 )
 
 TOPICS = (
     ('Tecnología e innovación', r'tecnolog|innovaci|innovador|inteligencia artificial|digitaliz|robot|satelite'),
-    ('Ciencia', r'ciencia|cientific|investigador|astronom|observatori|arqueolog'),
+    ('Ciencia', r'ciencia|cientific|investigaci|investigador|estudio chileno|astronom|observatori|arqueolog'),
     ('Emprendimiento', r'emprend|startup|pyme|incubadora'),
     ('Logros deportivos', r'deport|medalla|campeon|clasifica|\btenis\b|paralimp|olimpic|\bfutbol|gala crack'),
     ('Turismo y naturaleza', r'turism|naturaleza|biodivers|humedal|parque nacional|sendero|bosque|fauna|conservacion'),
