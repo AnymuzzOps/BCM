@@ -1,5 +1,5 @@
 import { createNews, newsView } from './news.js';
-import { createWeather, weatherView } from './weather.js';
+import { createWeather } from './weather.js';
 import { createArcade } from './arcade.js';
 import { updateCities, worldClock, paintClock as repaintClock } from './world-clock.js';
 import { createLayout } from './layout.js';
@@ -12,23 +12,20 @@ if(boot) $('.boot-status',boot).textContent='Preparando el sistema…';
 const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
 const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclipse','Pearl','Aurora'];
 const SHOTS=["./images/myr-consultores.webp"];
-const P={proyectos:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
-'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
-contacto:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="m4 8 8 6 8-6"/>',navegador:'<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+const P={'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
 archivos:'<path d="M3.5 8a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
 ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'};
-const N={proyectos:'Proyectos',mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',contacto:'Contacto',navegador:'Navegador',archivos:'Archivos',ajustes:'Ajustes'};
-const K={mr:'consultores proyecto myr',proyectos:'trabajos web',servicios:'areas landing tienda',contacto:'correo mensaje',navegador:'web internet',archivos:'documentos',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'navegador','contacto','proyectos','noticias','clima'],APPS=[...G,'instagram'];
+const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',archivos:'Archivos',ajustes:'Ajustes'};
+const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',archivos:'documentos',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
+const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],APPS=[...G,'instagram'];
 for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
+K.store='trabajos web portafolio';
 N.noticias='Noticias';K.noticias='actualidad prensa';
 P.noticias='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>';
-N.clima='Clima';K.clima='tiempo pronóstico meteorología';
-P.clima='<circle cx="9" cy="8" r="4" fill="#ffda68" stroke="none"/><path fill="#fff" stroke="none" d="M8 19a3.4 3.4 0 1 1 .1-6.8 5 5 0 0 1 9-1.4A4.2 4.2 0 0 1 17.8 19Z"/>';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
 const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
 const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
- ['LinkedIn','https://www.linkedin.com/in/benjam%C3%ADn-corrales?utm_source=share_via&amp;utm_content=profile&amp;utm_medium=member_ios','linkedin-mark',
+ ['LinkedIn','https://www.linkedin.com/in/benjam%C3%ADn-corrales','linkedin-mark',
   '<path fill="#fff" d="M4 9h3.6v11H4Zm1.8-5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM10 9h3.5v1.5A4 4 0 0 1 17 8.7c3 0 4 1.7 4 4.6V20h-3.6v-6c0-1.5-.5-2.2-1.7-2.2-1.3 0-2.1.9-2.1 2.4V20H10Z"/>'],
  ['Gmail','mailto:benjamincorrales20@gmail.com','gmail-mark',
   '<path fill="#4285f4" d="M2 7.8 5.8 10.6V19H3.2A1.2 1.2 0 0 1 2 17.8Z"/><path fill="#34a853" d="m18.2 10.6 3.8-2.8v10a1.2 1.2 0 0 1-1.2 1.2h-2.6Z"/><path fill="#ea4335" d="M5.8 5.5 12 10.1l6.2-4.6v5.1L12 15.2l-6.2-4.6Z"/><path fill="#fbbc04" d="m18.2 5.5 1.5-1.1A1.45 1.45 0 0 1 22 5.6v2.2l-3.8 2.8Z"/><path fill="#c5221f" d="M2 5.6a1.45 1.45 0 0 1 2.3-1.2l1.5 1.1v5.1L2 7.8Z"/>'],
@@ -41,19 +38,11 @@ const F={perfil:['Perfil.txt','Benjamín Corrales Mira\nDesarrollo web\n\n'+ABOU
 const ST={lite:false,torch:false,br:100},eggs=new Set();let cur=null,rec=[],view={},last=0;
 const row=(k,t,s)=>`<button class="row" data-view="${k}"><span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
 const V={
-proyectos:()=>`<h2>Proyectos</h2><p class="mu">Trabajos web reales. El portafolio sigue creciendo.</p>${projects.map(project=>{
- const info=`<span><b>${project.name}</b><small>${project.summary}</small></span><em>›</em>`;
- return project.app
-  ? `<button class="row" data-open="${project.app}">${tile(project.app)}${info}</button>`
-  : `<a class="row project-link" href="${project.url}" target="_blank" rel="noopener noreferrer">${info}</a>`;
-}).join('')}<div class="row off">Pronto se sumarán nuevos proyectos.</div>`,
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
 <div data-pane="v"><div class="pv" id="pv" tabindex="0" role="region" aria-label="Captura desplazable del proyecto">${SHOTS.length?SHOTS.map(s=>`<img alt="Captura completa de M&amp;R Consultores" width="1895" height="6637" decoding="async" src="${s}">`).join(''):'<div class="shot">Aquí irá una captura real desplazable de myrconsultores.cl. Todavía no hay una cargada.</div>'}</div><a class="btn pri" href="${MR}" target="_blank" rel="noopener">Sitio original ↗</a></div>
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
 'sobre-mi':()=>`<div class="av glass">B</div><h2>Benjamín Corrales Mira</h2><p class="mu">Desarrollo web</p><p>${ABOUT}</p>`,
 servicios:()=>`<h2>Servicios</h2><p class="mu">Tipos de sitios web que he desarrollado o que forman parte de mi enfoque de trabajo.</p>${S.map(([t,d])=>`<details class="row"><summary><b>${t}</b></summary><p class="mu">${d}</p></details>`).join('')}`,
-contacto:()=>`<h2>Contacto</h2><p>Canales de contacto disponibles próximamente.</p><button class="btn pri" data-copy="">Copiar enlace de BCM OS</button><button class="btn" data-share>Compartir</button>`,
-navegador:()=>`<form class="bar" data-url><input id="u" inputmode="url" placeholder="Ingresa una dirección" aria-label="Dirección"><button class="btn pri" style="margin:0">Ir</button></form><div id="bw"><h3>Favoritos</h3><button class="row" data-live="${MR}"><span><b>M&amp;R Consultores</b><small>myrconsultores.cl</small></span></button><button class="row" data-open="proyectos"><span><b>Portafolio actual</b><small>Abrir Proyectos en BCM OS</small></span></button></div>`,
 archivos:v=>v==='p'?`<h2>Proyectos</h2><button class="row" data-open="mr">${tile('mr')}<span><b>M&amp;R Consultores.url</b><small>Abrir en BCM OS</small></span></button>`:F[v]?`<h2>${F[v][0]}</h2><pre>${F[v][1]}</pre>`:`<h2>Archivos</h2>${row('p','Proyectos','Carpeta')}${row('perfil','Perfil.txt','Documento')}${row('areas','Áreas de trabajo.txt','Documento')}`,
 ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
 <button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
@@ -62,8 +51,8 @@ ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws"
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div>${layout.controls()}`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
-V.noticias=newsView;V.clima=weatherView;
-const clock=createClock(say),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'));
+V.noticias=newsView;
+const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'));
 let clockVisible=false;
 /* utilidades */
 const island=$('#island');
@@ -76,11 +65,11 @@ island.addEventListener('click',()=>{
 });
 function say(m){activity=m;island.dataset.activity='';island.removeAttribute('aria-disabled');island.tabIndex=0;island.setAttribute('aria-expanded','false');island.textContent='';const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>t.classList.remove('on'),2400)}
 function egg(k,m){if(eggs.has(k))return;eggs.add(k);say(m);const e=$('#eg');if(e)e.textContent=eggs.size+' de 3';if(k==='cine'){scr.classList.add('cine');setTimeout(()=>scr.classList.remove('cine'),3500)}if(k==='lock')$('#lt').classList.add('sh');persist()}
-const link=id=>location.href.split('#')[0]+(id?'#'+id:'');
+const link=id=>location.href.split('#')[0]+(id?'#'+(id==='store'?'proyectos':id):'');
 function copy(id){const u=link(id);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>say('Enlace copiado'),()=>say(u))}
 let readingHistory=false;
-function sh(id){if(readingHistory||location.hash===(id?'#'+id:''))return;history.pushState(null,'',link(id))}
-function fromHash(){readingHistory=true;try{const id=location.hash.slice(1);if(APPS.includes(id)){if(id!==cur)openApp(id)}else if(cur)goHome()}finally{readingHistory=false}}
+function sh(id){if(readingHistory||location.href===link(id))return;history.pushState(null,'',link(id))}
+function fromHash(){readingHistory=true;try{let id=location.hash.slice(1);if(id==='proyectos')id='store';else if(id==='store'||id==='bsmt'){id='store';history.replaceState(null,'',link(id))}if(APPS.includes(id)){if(id!==cur)openApp(id)}else if(cur)goHome()}finally{readingHistory=false}}
 function persist(){try{localStorage.setItem('bcm.os.preferences',JSON.stringify({wp:+scr.dataset.wp,br:ST.br,lite:ST.lite,eggs:[...eggs]}))}catch{}}
 function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c('sw-on')||c('p-np')||c('p-cc');
  lock.inert=!lk;island.inert=lk;home.inert=dock.inert=$('#pill').inert=lk||!!cur||ov;$('#srch').inert=!c('sr-on');$('#sw').inert=!c('sw-on');$('#np').inert=!c('p-np');$('#cc').inert=!c('p-cc');
@@ -91,7 +80,7 @@ function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c
  const foreground=!ov&&!lk&&!document.hidden;
  arcade.watch(cur==='juegos'&&foreground?$('#a-juegos .sc'):null);
  news.watch(cur==='noticias'&&foreground?$('#a-noticias .sc'):null);
- weather.watch(cur==='clima'&&foreground?$('#a-clima .sc'):null,!lk&&!document.hidden);
+ weather.watch(!lk&&!document.hidden);
 }
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):$('#pill')).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
@@ -122,7 +111,7 @@ function switchOpen(){
   excerpt.textContent=source.querySelector('h2')?.textContent||plain(id);
   const copy=document.createElement('small');
   copy.textContent=(source.querySelector('p,.url,pre')?.textContent||'').trim().slice(0,130);
-  if(id==='mr'||id==='proyectos'){const image=document.createElement('img');image.src='./images/myr-portada.webp';image.alt='';launch.append(image)}
+  if(id==='mr'||id==='store'){const image=document.createElement('img');image.src='./images/myr-portada.webp';image.alt='';launch.append(image)}
   launch.append(excerpt,copy);
   const close=document.createElement('button');close.className='x';close.dataset.kill=id;close.textContent='✕';close.setAttribute('aria-label','Cerrar '+plain(id));
   card.append(launch,close);cards.append(card);
@@ -133,23 +122,6 @@ function switchOpen(){
 function pan(id){animatePanel(id)}
 function fill(q){const m=APPS.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
 function srch(){closeAll();scr.classList.add('sr-on');$('#q').value='';fill('');sync();setTimeout(()=>$('#q').focus(),60)}
-// Cross-origin frame failures cannot be detected reliably. Keep the external route visible.
-function live(box, address, embed=false){
- const url=new URL(address);
- if(!['http:','https:'].includes(url.protocol))return say('Dirección no válida');
- const own=new URL('.',location.href);
- if(url.origin===own.origin)return say('Abre esta página desde BCM OS');
- box.replaceChildren();
- if(url.hostname.replace(/^www\./,'')==='myrconsultores.cl'){
-  const preview=document.createElement('button');preview.className='btn';preview.dataset.open='mr';preview.textContent='Ver captura de M&R';box.append(preview);
- }else if(embed && url.protocol==='https:'){
-  const frame=document.createElement('iframe');frame.className='fr';frame.title='Vista en vivo';frame.sandbox='allow-scripts';frame.referrerPolicy='no-referrer';frame.src=url.href;box.append(frame);
-  const help=document.createElement('p');help.className='mu';help.textContent='Si el sitio restringe la vista integrada, puedes abrirlo fuera de BCM OS.';box.append(help);
- }else if(url.protocol==='https:'){
-  const preview=document.createElement('button');preview.className='btn';preview.textContent='Intentar vista integrada';preview.onclick=()=>live(box,url.href,true);box.append(preview);
- }
- const external=document.createElement('a');external.className='btn pri';external.href=url.href;external.target='_blank';external.rel='noopener noreferrer';external.textContent='Abrir sitio original ↗';box.append(external);
-}
 document.addEventListener('visibilitychange',sync);
 /* gestos */
 function drag(el,up,cap=true){
@@ -320,19 +292,12 @@ scr.addEventListener('click',e=>{
  if(action){layout.action(action);if(action==='edit')goHome();else render('ajustes');return}
  const city=e.target.closest('[data-city-remove]');
  if(city){updateCities(city.dataset.cityRemove,false);refreshWorldClock();return}
- const time=e.target.closest('[data-time]');
- if(time){clock.action(time.dataset.time,$('#a-reloj .sc'));return}
- if(e.target.closest('[data-lock]')){
-  goHome();try{sessionStorage.removeItem('bcm.unlocked')}catch{}
-  scr.classList.add('lk');sync();lock.focus({preventScroll:true});return;
- }
- const t=e.target.closest('[data-open],[data-back],[data-view],[data-tab],[data-wp],[data-t],[data-live],[data-copy],[data-share],[data-kill],[data-ver]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-open],[data-back],[data-view],[data-tab],[data-wp],[data-t],[data-copy],[data-share],[data-kill],[data-ver]');if(!t)return;const d=t.dataset;
  if(d.open==='instagram'&&instagramProfile){window.open(instagramProfile,'_blank','noopener,noreferrer');return}
  if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(cur,'');else if(d.view!==undefined)render(cur,d.view);
  else if(d.tab){const a=t.closest('.app');$$('[data-tab]',a).forEach(b=>b.classList.toggle('on',b===t));$$('[data-pane]',a).forEach(p=>p.hidden=p.dataset.pane!==d.tab)}
  else if(d.wp!==undefined){scr.dataset.wp=d.wp;sync();persist()}
  else if(d.t){if(d.t==='wp')scr.dataset.wp=(+scr.dataset.wp+1)%WALLPAPERS.length;else if(d.t==='link')copy(cur||'');else if(d.t==='cine'){ST.cine=!ST.cine;scr.classList.toggle('cinematic',ST.cine)}else ST[d.t]=!ST[d.t];sync();persist()}
- else if(d.live)live(t.closest('.app').querySelector('#pv,#bw'),d.live);
  else if(d.copy!==undefined)copy(d.copy);else if(d.share!==undefined){navigator.share?navigator.share({title:'BCM OS',url:link('')}).catch(()=>{}):copy('')}
  else if(d.kill)kill(d.kill);
  else if(d.ver!==undefined){ver=(ver||0)+1;if(ver>=5)egg('cine','Descubrimiento: modo cine')}});
@@ -345,9 +310,10 @@ function refreshWorldClock(){
  repaintClock(root,new Date());
  $('.world-clock select',root)?.focus({preventScroll:true});
 }
-scr.addEventListener('submit',e=>{e.preventDefault();
- if(e.target.matches('[data-city-form]')){updateCities(new FormData(e.target).get('zone'),true);refreshWorldClock();return}
-if(!e.target.matches('[data-url]'))return;let v=$('#u').value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;try{v=new URL(v).href}catch(x){return say('Dirección no válida')}live($('#bw'),v)});
+scr.addEventListener('submit',e=>{
+ if(!e.target.matches('[data-city-form]'))return;
+ e.preventDefault();updateCities(new FormData(e.target).get('zone'),true);refreshWorldClock();
+});
 addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|TEXTAREA/.test(e.target.tagName);
  if(c('lk')){if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();stopLock();settleLock(true,scr.clientHeight)}return}
  if(e.key==='Enter'&&e.target.id==='q'){const b=$('#res [data-open]');if(b)b.click();return}

@@ -11,7 +11,7 @@ export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
   if(saved){
    const valid=new Set([...defaults.grid,'instagram']);
    const seen=new Set();
-   const unique=ids=>ids.filter(id=>{
+   const unique=ids=>ids.map(id=>id==='proyectos'||id==='bsmt'?'store':id).filter(id=>{
     if(!valid.has(id)||seen.has(id))return false;
     seen.add(id);return true;
    });
