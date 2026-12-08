@@ -1,40 +1,28 @@
-"""Build a compact directory of links from the public GDELT DOC index."""
+"""Build a compact directory of links from official publisher feeds."""
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 from email.utils import parsedate_to_datetime
 import json
 import sys
-import time
 import re
 import xml.etree.ElementTree as ET
-from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-TOPICS = (
-    ('Nacional', '(Chile OR Santiago) sourcecountry:chile'),
-    ('Internacional', '(government OR elections OR diplomacy)'),
-    ('Tecnología', '(technology OR cybersecurity OR software)'),
-    ('Inteligencia artificial', '("artificial intelligence" OR ChatGPT)'),
-    ('Ciencia', '(science OR research OR astronomy)'),
-    ('Economía', '(economy OR inflation OR markets)'),
-    ('Deportes', '(sports OR football OR tennis)'),
-    ('Cultura', '(culture OR literature OR museum)'),
-    ('Entretenimiento', '(entertainment OR cinema OR music)'),
-)
-MEDIA = {
-    'biobiochile.cl': 'BioBioChile', '24horas.cl': '24 Horas', 't13.cl': 'T13',
-    'meganoticias.cl': 'Meganoticias', 'cnnchile.com': 'CNN Chile',
-    'cooperativa.cl': 'Cooperativa', 'bbc.com': 'BBC Mundo', 'bbc.co.uk': 'BBC Mundo',
-    'dw.com': 'DW Español', 'france24.com': 'France 24', 'xataka.com': 'Xataka',
-    'rtve.es': 'RTVE', 'elpais.com': 'El País', 'latercera.com': 'La Tercera',
-}
-API = 'https://api.gdeltproject.org/api/v2/doc/doc'
+TOPICS = ('Nacional','Internacional','Tecnología','Inteligencia artificial','Ciencia',
+          'Economía','Deportes','Cultura','Entretenimiento')
 RSS = (
     ('BBC Mundo', 'https://feeds.bbci.co.uk/mundo/rss.xml', 'Internacional'),
-    ('DW Español', 'https://rss.dw.com/rdf/rss-es-all', 'Internacional'),
     ('France 24', 'https://www.france24.com/es/rss', 'Internacional'),
+    ('Cooperativa', 'https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml', 'Nacional'),
+    ('El Mostrador', 'https://www.elmostrador.cl/feed/', 'Nacional'),
+    ('La Tercera', 'https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml', 'Nacional'),
     ('Xataka', 'https://www.xataka.com/index.xml', 'Tecnología'),
-    ('BioBioChile', 'https://www.biobiochile.cl/lista/rss', 'Nacional'),
+    ('Genbeta', 'https://www.genbeta.com/index.xml', 'Tecnología'),
+    ('Xataka Ciencia', 'https://www.xatakaciencia.com/index.xml', 'Ciencia'),
+    ('El País', 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada', 'Economía'),
+    ('El País', 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada', 'Cultura'),
+    ('Marca', 'https://e00-marca.uecdn.es/rss/portada.xml', 'Deportes'),
+    ('Espinof', 'https://www.espinof.com/index.xml', 'Entretenimiento'),
 )
 RULES = (
     ('Inteligencia artificial', r'inteligencia artificial|chatgpt|openai'),
@@ -70,45 +58,12 @@ def rss_entries(source, address, fallback):
             continue
         if published < dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=3):
             continue
-        category = next((name for name, words in RULES if re.search(words, title, re.I)), fallback)
+        category = fallback
+        if fallback in ('Nacional', 'Internacional', 'Tecnología'):
+            category = next((name for name, words in RULES if re.search(words, title, re.I)), fallback)
         output.append(dict(title=title[:240], source=source, category=category,
                            url=url.split('#', 1)[0], published=published.isoformat()))
     print(f'{source}: {len(output)} titulares recientes', file=sys.stderr)
-    return output
-
-
-def entries(category, query):
-    params = urlencode(dict(query=f'{query} sourcelang:spanish', mode='ArtList',
-                            format='json', startdatetime=(dt.datetime.now(dt.timezone.utc)
-                            - dt.timedelta(days=3)).strftime('%Y%m%d%H%M%S'),
-                            maxrecords=50, sort='DateDesc'))
-    try:
-        request = Request(f'{API}?{params}', headers={'User-Agent': 'BCM-OS News (github.com/AnymuzzOps/BCM)'})
-        with urlopen(request, timeout=10) as response:
-            articles = json.load(response).get('articles', [])
-    except (OSError, ValueError) as error:
-        print(f'{category}: {error}', file=sys.stderr)
-        return []
-    output = []
-    for entry in articles:
-        url = entry.get('url', '')
-        try:
-            parsed = urlsplit(url)
-        except ValueError:
-            continue
-        domain = (parsed.hostname or '').removeprefix('www.')
-        title = ' '.join(entry.get('title', '').split())
-        if parsed.scheme != 'https' or not domain or not title:
-            continue
-        try:
-            detected = dt.datetime.strptime(entry.get('seendate', ''), '%Y%m%dT%H%M%SZ').isoformat() + 'Z'
-        except ValueError:
-            continue
-        medium = next((name for site, name in MEDIA.items() if domain == site or domain.endswith('.' + site)), domain)
-        if 'bbc.' in domain and '/mundo/' not in parsed.path:
-            medium = domain
-        output.append(dict(title=title[:240], source=medium, category=category,
-                           url=parsed._replace(fragment='').geturl(), detected=detected))
     return output
 
 
@@ -134,21 +89,14 @@ def diversify(groups):
 if __name__ == '__main__':
     with ThreadPoolExecutor(max_workers=len(RSS)) as pool:
         rss = [entry for group in pool.map(lambda feed: rss_entries(*feed), RSS) for entry in group]
-    groups = []
-    for category, query in TOPICS:
-        if len({entry['source'] for entry in rss if entry['category'] == category}) >= 3:
-            groups.append([entry for entry in rss if entry['category'] == category])
-    requested = 0
-    for category, query in TOPICS:
-        own = [entry for entry in rss if entry['category'] == category]
-        if len({entry['source'] for entry in own}) >= 3:
-            continue
-        if requested:
-            time.sleep(5)
-        groups.append(own + entries(category, query))
-        requested += 1
+    groups = [sorted((entry for entry in rss if entry['category'] == category),
+                     key=lambda entry: entry['published'], reverse=True)
+              for category in TOPICS]
     articles = diversify(groups)
     if not articles:
         sys.exit('Ninguna fuente respondió con noticias. Se conserva el archivo anterior.')
+    source_count = len({item['source'] for item in articles})
+    categories = ', '.join(sorted({item['category'] for item in articles}))
+    print(f'{len(articles)} noticias de {source_count} medios. Categorías: {categories}', file=sys.stderr)
     print(json.dumps(dict(updated=dt.datetime.now(dt.timezone.utc).isoformat(), articles=articles),
                      ensure_ascii=False, separators=(',', ':')))
