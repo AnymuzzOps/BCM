@@ -120,7 +120,7 @@
  inset:auto;left:var(--window-x,var(--window-gutter));top:var(--window-y,var(--desktop-window-top));
  width:var(--window-width,500px);height:var(--window-height,340px);
  border-radius:var(--desktop-radius-window);border:1px solid #c6dcfa2b;
- background:radial-gradient(ellipse at 20% 0%,#31496655,transparent 70%),#0a101be8;
+ background:radial-gradient(ellipse at 20% 0%,#ffffff12,transparent 70%),#0a101be8;
  --glass-tint:#0a101bd9;box-shadow:0 24px 64px -10px #000b,0 4px 15px #0006;
  transform:translateY(14px) scale(.973);transform-origin:center!important;
  transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.2,1),visibility .26s;
@@ -128,7 +128,7 @@
 }
 [data-os="desktop"] .app.open{
  visibility:visible;border-radius:var(--desktop-radius-window);transform:none;
- background:radial-gradient(ellipse at 20% 0%,#31496655,transparent 70%),#0a101be0
+ background:radial-gradient(ellipse at 20% 0%,#ffffff12,transparent 70%),#0a101be0
 }
 /* A window samples the wallpaper once. Nested glass uses that same surface. */
 [data-os="desktop"] .app.optical-glass,
@@ -141,13 +141,13 @@
 [data-os="desktop"] .app .sc{
  inset:var(--title-height) var(--panel-inset) var(--panel-inset);
  padding:var(--desktop-window-padding) var(--desktop-window-padding) var(--desktop-window-padding-end);
- border-radius:0 0 calc(var(--desktop-radius-window) - 5px) calc(var(--desktop-radius-window) - 5px);background:linear-gradient(155deg,#131c29,#0e141e 66%);
+ border-radius:0 0 calc(var(--desktop-radius-window) - 5px) calc(var(--desktop-radius-window) - 5px);background:linear-gradient(155deg,#202735,#151a24 66%);
  overflow-wrap:anywhere
 }
 [data-os="desktop"] .window-title{
  position:absolute;inset:0 0 auto;height:var(--title-height);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
  padding:0 var(--desktop-space-md);touch-action:none;cursor:grab;border-bottom:1px solid #dceaff19;
- background:linear-gradient(180deg,#c4dcff15,#0b14256b);
+ background:linear-gradient(180deg,#ffffff15,#1117226b);
  font-size:var(--desktop-text-title);font-weight:600
 }
 [data-os="desktop"] .window-title>span{grid-column:2}
