@@ -1,5 +1,5 @@
 const key='bcm.os.layout';
-export function createLayout({grid,dock,home,defaults,icon}) {
+export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
  let state={grid:[...defaults.grid],dock:[...defaults.dock],folder:[],widgets:true};
  try{
   const saved=JSON.parse(localStorage.getItem(key));
@@ -12,13 +12,18 @@ export function createLayout({grid,dock,home,defaults,icon}) {
   const expected=[...defaults.grid,...defaults.dock];
   if(ids?.length===expected.length&&new Set(ids).size===ids.length&&ids.every(id=>expected.includes(id))){
    state={grid:saved.grid,dock:saved.dock,folder:saved.folder,widgets:saved.widgets!==false};
+   if(!state.dock.includes('instagram')){
+    state.grid=state.grid.filter(id=>id!=='instagram');
+    state.folder=state.folder.filter(id=>id!=='instagram');
+    state.dock.unshift('instagram');
+   }
   }
  }catch{}
  let editing=false,gesture,frame=0;
  const folder=document.querySelector('#folder');
  function render(){
   grid.innerHTML=state.grid.map(id=>icon(id)).join('')+(state.folder.length?'<button class="ic" data-folder><i class="glass tl">▦</i><span>Carpeta</span></button>':'');
-  dock.innerHTML=state.dock.map(id=>icon(id,true)).join('');
+  dock.innerHTML=state.dock.map(id=>icon(id,true)+(id==='instagram'?contactShortcuts:'')).join('');
   home.querySelector('.wg').hidden=!state.widgets;
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
@@ -58,7 +63,7 @@ export function createLayout({grid,dock,home,defaults,icon}) {
    const {item,list,ready,timer}=gesture;gesture=null;clearTimeout(timer);cancelAnimationFrame(frame);frame=0;
    item.classList.remove('icon-lift');item.style.removeProperty('transform');
    if(!ready||canceled)return;
-   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ic');
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ic[data-open], .ic[data-folder]');
    if(!target||target.parentElement!==list||target===item)return;
    const ids=state[list===dock?'dock':'grid'],id=item.dataset.open;
    if(target.hasAttribute('data-folder')){ids.splice(ids.indexOf(id),1);state.folder.push(id)}
