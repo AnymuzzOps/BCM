@@ -31,7 +31,7 @@ N.clima='Clima';
 N.noticias='Noticias';K.noticias='actualidad prensa';
 P.noticias='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
-const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
+const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
 const linkedin='https://www.linkedin.com/in/benjam%C3%ADn-corrales';
 const whatsapp='https://wa.me/56984643518';
 const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
