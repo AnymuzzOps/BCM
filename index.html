@@ -34,35 +34,48 @@ try {
 <body>
 <h1 class="sr">Benjamín Corrales Mira · Portafolio de desarrollo web</h1>
 <noscript><p class="sr">Portafolio de Benjamín Corrales Mira. Proyecto: M&amp;R Consultores, https://myrconsultores.cl/</p></noscript>
+ <!-- Mapas de desplazamiento estáticos con un centro neutro y un borde refractivo. -->
+ <svg class="glass-lenses" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+   <filter id="bcm-dock-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/png;base64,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" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%" result="edge"/>
+    <feDisplacementMap in="SourceGraphic" in2="edge" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+   </filter>
+   <filter id="bcm-panel-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACr0lEQVR42u3dXZLcKBBF4QPJn6rG7bCX6VXMij3hruoSAiHmwe23iZgFcM8SvhApnhL348ffj5/Un5z/YO+UF/fOl8Ffk6W6O74Y90i5YW+c36jfeXwn/Prg8aQ+YSd1AswAgQVzEKB00g6RnPCZ8KvyOOidMLEEGWc4W05nwhwwsEmZhE4+8JXw3nkOpudW8EZIhISP4NcCui7Oztm4GjbYPGXgOuEdqhEL3hMzeSNtWFoOaFy0xrHTd66DcBEND+Fl9ExMxMh2o9xJNyyBWwxo0hr1xf5Bf0EnO7wRasZ5zJEz243tTir49WbQBS2zR/bAERkHflIioRdiIhg5UTZywZb8hQFX4ChUODxnwg2iJ4w7aWKeFEmJYKzcabRMc4zIvDBHmHcA7zCHedQwRuZKMHEQZvq8I7HcXP7vy+J04Jl/QPTN/E8CEpCABCQgAQlIQAJSAhKQgAQkIAEJSEBKQAISkIAEJCABCUgJSEACEpCABCQgAQlICUhAAhKQgAQkIAEpAQlIQAISkIAEJCAlIAEJSEACEpCABCQgJSABCUhAAhKQgASkBCQgAQlIQAIS0BoFFwHmhMm8YK4u4hx4nAPHhODu4LguRmc0OFcHMsP+bPWfk2B3pmcMWqM5zkkcCx8oI+XPrf7OGBchFlzknBwH1XOAr/ix4upkb+RCuZNvhMx09E4omb4xHEf53OhukdSwxYaRd6T0udU/37DINek74WbUDIl+sRfqRtqxhl2LjR5PSpSNbSNm8ByN2ghv4I1ZuAJ9cDRaI3VYECiSEzHhjfOkD54Q3jpu0D1WuIxzcg6u9ea0h2AEwzvGYH/RB49O+FrxB7XD77d9ItOteBlyv1f6T0anvqBTDx6V8PUDn8mJM2KREHEBbL0XACZzcHZqp++cT+qTxwf/Aut89mwdVIAZAAAAAElFTkSuQmCC" preserveAspectRatio="none" x="0" y="0" width="100%" height="100%" result="edge"/>
+    <feDisplacementMap in="SourceGraphic" in2="edge" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+   </filter>
+  </defs>
+ </svg>
 <main class="room"><div class="dev"><div class="scr lk" id="scr" data-wp="0">
  <div class="wp"></div><button class="isl" id="island" aria-label="Actividad del sistema" aria-expanded="false" aria-disabled="true" tabindex="-1"></button>
  <div class="sb"><button id="b1" aria-label="Centro de notificaciones"><span id="clk">--:--</span></button><button id="b2" aria-label="Centro de control">BCM OS<i class="bat"></i></button></div>
  <div class="toast glass" id="toast" role="status"></div>
  <section class="home" id="home" tabindex="-1" aria-label="Pantalla de inicio">
   <div class="wg">
-   <button type="button" class="w glass clock-widget" data-open="reloj" aria-label="Abrir Reloj" aria-describedby="wd wt"><span id="wd"></span><big id="wt"></big></button>
-   <button type="button" id="weather-widget" class="w glass" data-open="clima" aria-label="Abrir Clima · Datos de MET Norway" aria-describedby="weather-city weather-brief weather-condition weather-range" title="Datos meteorológicos de MET Norway · CC BY 4.0">
+   <button type="button" class="w glass glass-enhanced clock-widget" data-open="reloj" aria-label="Abrir Reloj" aria-describedby="wd wt"><span id="wd"></span><big id="wt"></big></button>
+   <button type="button" id="weather-widget" class="w glass glass-enhanced" data-open="clima" aria-label="Abrir Clima · Datos de MET Norway" aria-describedby="weather-city weather-brief weather-condition weather-range" title="Datos meteorológicos de MET Norway · CC BY 4.0">
     <span id="weather-city" data-weather-city>Santiago</span><big id="weather-brief" data-weather-brief>—</big><span id="weather-condition" data-weather-widget-label>Pronóstico</span><small id="weather-range" data-weather-range></small>
    </button>
-   <button class="w glass" data-open="mr">Proyecto<big>M&amp;R</big>Abrir app</button>
-   <button class="w glass" data-open="store">Proyectos<big id="project-count"></big>Portafolio profesional</button>
+   <button class="w glass glass-enhanced" data-open="mr">Proyecto<big>M&amp;R</big>Abrir app</button>
+   <button class="w glass glass-enhanced" data-open="store">Proyectos<big id="project-count"></big>Portafolio profesional</button>
   </div>
   <div class="grid" id="grid"></div>
   <button class="btn" id="layout-done" hidden>Listo</button>
  </section>
  <button class="pill glass" id="pill">Buscar</button>
- <nav class="dock glass" id="dock" aria-label="Dock"></nav>
+ <nav class="dock glass glass-deep" id="dock" aria-label="Dock"></nav>
  <div id="apps"></div>
  <dialog id="folder" class="glass"><h2>Carpeta</h2><div class="grid"></div><button class="btn" data-close-folder>Cerrar</button></dialog>
  <div class="ov" id="sw" tabindex="-1" aria-label="Aplicaciones recientes"><div id="cards"></div></div>
  <div class="ov" id="srch"><input id="q" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones" autocomplete="off"><div id="res"></div></div>
  <div class="scrim" id="scrim"></div>
- <section class="pan glass" id="np" tabindex="-1" aria-label="Notificaciones"><h3 data-panel-handle>Notificaciones</h3><div class="panel-scroll">
+ <section class="pan glass glass-deep" id="np" tabindex="-1" aria-label="Notificaciones"><h3 data-panel-handle>Notificaciones</h3><div class="panel-scroll">
   <button class="nt" data-open="mr"><b>M&amp;R Consultores</b><small>Proyecto disponible en la app M&amp;R</small></button>
   <div class="nt"><b>BCM OS</b><small>Este portafolio seguirá creciendo con nuevos proyectos.</small></div>
   <div class="nt"><b>Consejo</b><small>Arrastra hacia abajo desde la esquina superior derecha para el Centro de control.</small></div>
   </div><div class="grab" id="g1"></div></section>
- <section class="pan glass" id="cc" tabindex="-1" aria-label="Centro de control"><h3 data-panel-handle>Centro de control</h3><div class="panel-scroll">
+ <section class="pan glass glass-deep" id="cc" tabindex="-1" aria-label="Centro de control"><h3 data-panel-handle>Centro de control</h3><div class="panel-scroll">
   <div class="cc">
    <button data-t="lite" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>Modo ligero</button>
    <button data-t="torch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3h10v5l-3 4v8h-4v-8L7 8zM7 7h10"/></svg>Linterna</button>
