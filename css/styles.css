@@ -339,3 +339,132 @@ input[type=range]{width:100%}
 @media (orientation:landscape) and (pointer:coarse) and (max-height:280px){
  .home .wg{touch-action:pan-y}
 }
+
+.linkedin-mark.glass,.lite .linkedin-mark.glass{background:linear-gradient(155deg,#1885c5,#075b95)}
+.tl[data-app="juegos"].glass,.lite .tl[data-app="juegos"].glass{color:#fff;background:linear-gradient(145deg,#644acf,#2d225e 69%,#204d63)}
+
+.clock-local{display:grid;justify-items:center;gap:4px;margin:14px 0 18px;padding:16px;border-radius:24px}
+.clock-face{position:relative;width:min(58vw,194px);aspect-ratio:1;border-radius:50%;border:1px solid #fff4;background:radial-gradient(circle at 38% 30%,#36363b,#111114 66%);box-shadow:inset 0 1px 4px #fff4,0 12px 24px #0008}
+.clock-mark{position:absolute;inset:5%;transform:rotate(var(--angle))}
+.clock-mark::before{content:"";display:block;width:1px;height:3px;margin:auto;background:#ffffff52}
+.clock-mark.major::before{width:2px;height:7px;background:#d7d7df;border-radius:2px}
+.clock-hand{position:absolute;bottom:50%;left:50%;width:4px;border-radius:9px;background:#e9e9ee;transform-origin:50% 100%;translate:-50% 0}
+.clock-hand.hour{height:24%;transform:rotate(var(--hour,0deg))}
+.clock-hand.minute{height:35%;width:3px;transform:rotate(var(--minute,0deg))}
+.clock-hand.second{height:40%;width:1.5px;background:#e4a999;transform:rotate(var(--second,0deg))}
+.clock-pin{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:50%;background:#f5f5fa;translate:-50% -50%}
+[data-local-clock]{margin-top:8px;font-size:25px;font-variant-numeric:tabular-nums}
+[data-local-date]{margin:0;text-align:center}
+.world-clock form{display:flex;align-items:end;gap:8px;margin:0 0 12px}
+.world-clock label{display:grid;gap:4px;flex:1;min-width:0;color:var(--mute);font-size:13px}
+.world-clock select{width:100%;padding:8px;color:#fff;background:#202025;border:1px solid var(--line);border-radius:10px;font:inherit}
+.world-clock form .btn{margin:0;padding:8px 13px}
+.world-clock form button:disabled{opacity:.5}
+.world-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.world-city{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:2px 8px;padding:10px;border-radius:15px}
+.world-city small{display:block;color:#c3c3cb;font-size:11px}
+.world-city time{font-size:19px;font-variant-numeric:tabular-nums}
+.world-city [data-city-info]{grid-column:1/3}
+.world-city button{grid-area:1/3/3/4;min-height:36px;text-align:center;border-radius:8px;background:#ffffff14}
+.clock-tools{margin:20px 0 0}
+
+.arcade-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
+.arcade-card{display:grid;gap:6px;padding:10px;border-radius:18px}
+.arcade-card small{color:#c2c2cd}
+.arcade-cover{position:relative;height:76px;overflow:hidden;border-radius:12px;background:#162033}
+.arcade-cover i{position:absolute;display:block}
+.arcade-cover.snake{background:#16372d}
+.arcade-cover.snake i:first-child{left:22%;top:35%;width:56%;height:38%;border-bottom:9px solid #79db97;border-right:9px solid #79db97}
+.arcade-cover.snake i:nth-child(2){left:60%;top:20%;width:9px;height:9px;background:#ff7481}
+.arcade-cover.pong{background:repeating-linear-gradient(0deg,#76b7cf 0 5px,transparent 5px 10px) center/1px 100% no-repeat,#172b42}
+.arcade-cover.pong i:first-child,.arcade-cover.pong i:nth-child(2){top:26%;left:20%;width:5px;height:25px;background:#8ce5ff}
+.arcade-cover.pong i:nth-child(2){top:49%;left:auto;right:20%}
+.arcade-cover.pong i:last-child{top:45%;left:61%;width:6px;height:6px;background:white}
+.arcade-cover.breakout{background:#332537}
+.arcade-cover.breakout i:first-child{left:16%;right:16%;top:17%;height:7px;background:repeating-linear-gradient(90deg,#ed7d8d 0 17%,transparent 17% 20%);box-shadow:0 10px #db986d88}
+.arcade-cover.breakout i:nth-child(2){bottom:17%;left:42%;width:23%;height:4px;background:#eee5d9}
+.arcade-cover.breakout i:last-child{bottom:32%;left:51%;width:5px;height:5px;background:#ffdc8f}
+.arcade-play{animation:arcade-reveal .22s ease-out}
+@keyframes arcade-reveal{from{opacity:.6;transform:translateY(3px)}}
+.arcade-play canvas{display:block;width:100%;max-width:540px;height:auto;aspect-ratio:3/2;border:1px solid var(--line);border-radius:12px;background:#080b11;touch-action:none;image-rendering:pixelated;margin:0 auto 10px}
+.arcade-results{font-size:13px;font-variant-numeric:tabular-nums}
+.arcade-results p{margin:3px 0 8px;color:var(--mute)}
+@media (orientation:landscape) and (pointer:coarse){
+ .clock-face{width:min(37dvh,194px)}
+ .arcade-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(135px,36%);column-gap:16px;align-content:start;align-items:start}
+ .arcade-play canvas{grid-area:1/1/5/2;width:min(100%,calc(58dvh * 1.5))}
+ .arcade-play h2,.arcade-play .arcade-help,.arcade-results,.arcade-controls{grid-column:2}
+}
+#a-juegos button{touch-action:manipulation}
+#a-juegos .sc{-webkit-user-select:none;user-select:none}
+
+/* Contact dock and the paired home widgets. */
+.clock-widget,#weather-widget{min-width:0;min-height:68px;padding:9px 12px;overflow-wrap:anywhere}
+.clock-widget big{font-size:32px}
+#weather-widget{--weather-tint:#56748f;text-align:left}
+#weather-widget big{font-size:25px;line-height:1.05}
+#weather-widget small{display:block;font-size:10px}
+#weather-widget[data-weather-theme="sun"]{--weather-tint:#6198c9}
+#weather-widget[data-weather-theme="rain"],#weather-widget[data-weather-theme="storm"]{--weather-tint:#4c5e80}
+#weather-widget[data-weather-theme="night"]{--weather-tint:#5a527b}
+body:not(.lite) #weather-widget{background-color:color-mix(in srgb,var(--weather-tint) 23%,transparent)}
+.tl[data-app="noticias"].glass,.lite .tl[data-app="noticias"].glass{color:white;background:linear-gradient(145deg,#fa646d,#ae1638)}
+.tl[data-app="clima"].glass,.lite .tl[data-app="clima"].glass{background:linear-gradient(150deg,#55b9f9,#2154b1)}
+@media (orientation:landscape) and (pointer:coarse){
+ .home:not(:has(.wg[hidden])){grid-template-columns:minmax(186px,.8fr) minmax(0,1.2fr)}
+ .home .clock-widget big{font-size:clamp(20px,7dvh,30px)}
+ .home #weather-widget big{font-size:clamp(17px,6dvh,24px)}
+ .home #weather-widget small{font-size:9px}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:340px){
+ .home .clock-widget,.home #weather-widget{padding:5px 7px}
+}
+
+/* Noticias and Clima style only their own app content. */
+.news-header{position:relative;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:12px}
+.news-header h2::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:#ef5464}
+.news-header .btn{font-size:12px;padding:5px 11px;margin-bottom:2px}
+.news-card{display:grid;gap:5px;padding:13px 14px;margin:0 0 9px;border-radius:18px}
+.news-card a{color:inherit;font-size:16px;line-height:1.3;font-weight:650;text-decoration:none}
+.news-card a:hover{text-decoration:underline}
+.news-card small{font-size:11px;color:#ff9ca6}
+.news-card time{font-size:11px;color:#bdc0c9}
+.news-card p{margin:0;font-size:13px;color:#c8c8ce}
+.news-card.featured{background-color:#401c27}
+.news-card.featured a{font-size:22px}
+.news-card:focus-within{outline:1px solid #ff9ba9}
+
+.weather-view{position:relative;isolation:isolate;padding:14px 12px;border-radius:22px;overflow:hidden;background:linear-gradient(155deg,#40536e,#161c2b 72%)}
+.weather-view[data-weather-theme="sun"]{background:radial-gradient(circle at 92% 1%,#fcbb6f 0%,transparent 28%),linear-gradient(160deg,#2567a3,#142643 76%)}
+.weather-view[data-weather-theme="night"]{background:radial-gradient(circle at 90% 5%,#ffefc2 0 7px,transparent 13px),radial-gradient(1px 1px at 20% 20%,#fff 90%,transparent) 0 0/54px 79px,linear-gradient(150deg,#1e3058,#0a1326 70%)}
+.weather-view[data-weather-theme="rain"],.weather-view[data-weather-theme="storm"]{background:linear-gradient(155deg,#354761,#151a2b 70%)}
+.weather-view[data-weather-theme="storm"]{background:radial-gradient(ellipse at 90% 0,#51456d,transparent 50%),linear-gradient(155deg,#282c46,#121522 72%)}
+.weather-view[data-weather-theme="snow"]{background:linear-gradient(160deg,#577087,#283748 76%)}
+.weather-view:is([data-weather-theme="rain"],[data-weather-theme="snow"],[data-weather-theme="storm"])::before{
+ content:"";position:absolute;inset:-36px 0 0;z-index:-1;pointer-events:none;opacity:.28;
+ background:linear-gradient(108deg,transparent 45%,#d1e4ff 50%,transparent 53%) 0 0/25px 31px;animation:weather-drift 1.8s linear infinite
+}
+.weather-view[data-weather-theme="snow"]::before{
+ background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/24px 31px;animation-duration:4s
+}
+.app:not(.open) .weather-view::before,.lite .weather-view::before{animation-play-state:paused}
+@keyframes weather-drift{to{transform:translateY(31px)}}
+.weather-view form{display:flex;gap:6px;margin:8px 0}
+.weather-view form input{font:inherit;font-size:16px;min-width:0;flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:#0b132ab3}
+.weather-view .btn{padding:6px 9px;margin:0;font-size:12px;background:#10192d81}
+.weather-actions,.weather-view [data-weather-favorites]{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.weather-view [data-weather-favorites] .row{margin:0;padding:4px 8px;width:auto;font-size:12px}
+.weather-view [data-weather-favorite][aria-pressed=true]{color:#ffe2a5}
+.weather-view .mu{color:#e0e6f0;margin:7px 0;font-size:12px}
+.weather-hero{text-align:center;padding:12px;border-radius:20px;margin-bottom:12px}
+.weather-hero h3,.weather-hero p{margin:0}
+.weather-temperature{font-size:40px;line-height:1.15}
+.weather-hours{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 0 8px}
+.weather-hours>div{display:grid;justify-items:center;gap:2px;flex:0 0 58px;border-radius:12px;padding:5px 2px;font-size:12px}
+.weather-days{display:grid;gap:5px;margin-bottom:10px}
+.weather-days>div{display:grid;grid-template-columns:minmax(0,1fr) 28px auto;align-items:center;gap:5px;padding:5px 8px;border-radius:10px;font-size:13px}
+.weather-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:5px;margin:6px 0}
+.weather-grid>div{padding:6px 8px;border-radius:12px}
+.weather-grid dt{font-size:11px;color:#e0e5ef}
+.weather-grid dd{font-size:13px;margin:0}
+.weather-source,.weather-source a{font-size:11px;color:#dce6f5}
