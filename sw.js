@@ -1,7 +1,7 @@
-const version = 'bcm-os-v1.1-29';
+const version = 'bcm-os-v1.1-30';
 const base = new URL(self.registration.scope);
 const guarded = new URL(self.location.href).searchParams.has('turnstile');
-const shell = ['./','./index.html','./css/styles.css','./css/adaptive.css','./css/desktop-apps.css','./css/desktop-dimensions.css','./js/adaptive.js','./js/app.js','./js/glass/surfaces.js','./js/glass/renderer.js','./js/glass/shader.js','./js/gestures.js','./js/apps.js','./js/about.js','./js/services.js','./js/world-clock.js','./js/news.js','./js/weather.js','./js/vendor/tz-lookup.js','./js/arcade.js','./js/layout.js','./manifest.webmanifest','./images/myr-favicon.svg','./images/bcm-os.svg','./images/bcm-os-192.png','./images/bcm-os-512.png'];
+const shell = ['./','./index.html','./css/styles.css','./fonts/space-grotesk-latin.woff2','./css/adaptive.css','./css/desktop-apps.css','./css/desktop-dimensions.css','./js/adaptive.js','./js/app.js','./js/glass/surfaces.js','./js/glass/renderer.js','./js/glass/shader.js','./js/gestures.js','./js/apps.js','./js/about.js','./js/services.js','./js/world-clock.js','./js/news.js','./js/weather.js','./js/vendor/tz-lookup.js','./js/arcade.js','./js/layout.js','./manifest.webmanifest','./images/myr-favicon.svg','./images/bcm-os.svg','./images/bcm-os-192.png','./images/bcm-os-512.png'];
 const wallpapers = ['midnight-horizon','titanium-architecture','dark-prism','eclipse','pearl','aurora'];
 const wallpaperUrl = (name, suffix='') => new URL(`./images/wallpapers/v2/${name}${suffix}.webp`,base).href;
 const wallpaperPreviews = new Map(wallpapers.flatMap(name=>[

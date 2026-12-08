@@ -1,3 +1,7 @@
+@font-face{
+ font-family:"Space Grotesk";src:url("../fonts/space-grotesk-latin.woff2") format("woff2");
+ font-weight:300 700;font-style:normal;font-display:swap
+}
 :root{--mute:#a1a1a6;--line:rgba(255,255,255,.16);box-sizing:border-box;color-scheme:dark}
 *,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -89,6 +93,11 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .sc{position:absolute;inset:0;overflow:auto;padding:calc(var(--stp) + 54px) 18px calc(var(--sbm) + 50px);overscroll-behavior:contain;scrollbar-width:none;-webkit-user-select:text;user-select:text;outline:0}
 h2{font-size:30px;letter-spacing:-.035em;margin:0 0 6px;line-height:1.1}h3{margin:0 0 8px}
 .mu{color:var(--mute);font-size:14px}p{margin:0 0 12px}
+h1,h2,h3,h4,.services-card strong,.news-card>a{
+ font-family:"Space Grotesk","Helvetica Neue",Arial,sans-serif;font-weight:650
+}
+h2{letter-spacing:-.025em}
+h3,h4{letter-spacing:-.015em}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:18px;margin:0 0 10px;background:rgba(255,255,255,.05)}
 .row small{display:block;color:var(--mute);font-size:12px}.row em{margin-left:auto;font-style:normal;color:var(--mute)}.row.off{color:var(--mute)}
 details.row{display:block}summary{cursor:pointer}details p{margin:8px 0 0}
