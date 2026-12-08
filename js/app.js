@@ -1,3 +1,4 @@
+import { servicesView, submitServiceQuote } from './services.js';
 import { aboutView } from './about.js';
 import { createNews, newsView } from './news.js';
 import { createWeather } from './weather.js';
@@ -34,14 +35,13 @@ const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Ins
  ['WhatsApp',whatsapp,'whatsapp-mark',
   '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3.5 20.3l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round"/><path fill="#fff" d="M8.3 7.1c.3-.2.8-.3 1 .1l1 2c.1.3 0 .5-.3.8l-.5.6c.7 1.5 1.9 2.7 3.5 3.3l.6-.8c.2-.3.5-.4.8-.2l2 1c.3.2.2.7 0 1.1-.5 1-1.6 1.4-2.6 1.2-3-.6-6.1-3.5-6.6-6.3-.2-1.1.2-2.2 1.1-2.8Z"/>']
 ].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
-const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
 const ST={lite:false,torch:false,br:100},eggs=new Set();let cur=null,rec=[],view={},last=0;
 const V={
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
 <div data-pane="v"><div class="pv" id="pv" tabindex="0" role="region" aria-label="Captura desplazable del proyecto">${SHOTS.length?SHOTS.map(s=>`<img alt="Captura completa de M&amp;R Consultores" width="1895" height="6637" decoding="async" src="${s}">`).join(''):'<div class="shot">Aquí irá una captura real desplazable de myrconsultores.cl. Todavía no hay una cargada.</div>'}</div><a class="btn pri" href="${MR}" target="_blank" rel="noopener">Sitio original ↗</a></div>
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
 'sobre-mi':()=>aboutView({whatsapp,linkedin}),
-servicios:()=>`<h2>Servicios</h2><p class="mu">Tipos de sitios web que he desarrollado o que forman parte de mi enfoque de trabajo.</p>${S.map(([t,d])=>`<details class="row"><summary><b>${t}</b></summary><p class="mu">${d}</p></details>`).join('')}`,
+servicios:view=>servicesView(view,projects),
 ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
 <button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
 <label class="row"><b>Brillo</b><input type="range" min="30" max="100" data-br aria-label="Brillo"></label>
@@ -83,7 +83,7 @@ function sync(){const c=n=>scr.classList.contains(n),lk=c('lk'),ov=c('sr-on')||c
 function restoreFocus(){(cur?$('#a-'+cur+' .sc'):$('#pill')).focus({preventScroll:true})}
 function closeAll(){cancelPanelMotion();['sr-on','sw-on','p-np','p-cc'].forEach(n=>scr.classList.remove(n))}
 function unlock(){try{sessionStorage.setItem('bcm.unlocked','1')}catch{}scr.classList.remove('lk');sync();home.focus({preventScroll:true})}
-function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v&&id!=='juegos'?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync()}
+function render(id,v){const a=$('#a-'+id),s=$('.sc',a);view[id]=v||'';s.innerHTML=(v&&id!=='juegos'&&id!=='servicios'?'<button class="bk" data-back>‹ Atrás</button>':'')+V[id](v||'');s.scrollTop=0;sync();if(id==='servicios'&&cur===id)s.querySelector('h2').focus({preventScroll:true})}
 function closeApp(){if(!cur)return;const a=$('#a-'+cur);
  const icon=$('#grid [data-open="'+cur+'"],#dock [data-open="'+cur+'"]');
  if(icon){
@@ -309,6 +309,9 @@ function refreshWorldClock(){
  $('.world-clock select',root)?.focus({preventScroll:true});
 }
 scr.addEventListener('submit',e=>{
+ if(e.target.matches('[data-service-quote]')){
+  e.preventDefault();submitServiceQuote(e.target,whatsapp);return;
+ }
  if(!e.target.matches('[data-city-form]'))return;
  e.preventDefault();updateCities(new FormData(e.target).get('zone'),true);refreshWorldClock();
 });
