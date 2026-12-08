@@ -448,4 +448,9 @@ if(boot){
 }
 })();
 
-if ("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if ("serviceWorker" in navigator) {
+ const worker = document.documentElement.hasAttribute('data-bcm-turnstile') ? './sw.js?turnstile' : './sw.js';
+ const register = () => navigator.serviceWorker.register(worker).catch(()=>{});
+ if (document.readyState === 'complete') register();
+ else addEventListener('load', register, {once:true});
+}
