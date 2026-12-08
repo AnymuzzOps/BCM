@@ -1,5 +1,5 @@
 import { createLayout } from './layout.js';
-import { additions, projects, createClock } from './apps.js';
+import { additions, projects, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -301,6 +301,7 @@ scr.addEventListener('click',e=>{
   scr.classList.add('lk');sync();lock.focus({preventScroll:true});return;
  }
  const t=e.target.closest('[data-open],[data-back],[data-view],[data-tab],[data-wp],[data-t],[data-live],[data-copy],[data-share],[data-kill],[data-ver]');if(!t)return;const d=t.dataset;
+ if(d.open==='instagram'&&instagramProfile){window.open(instagramProfile,'_blank','noopener,noreferrer');return}
  if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(cur,'');else if(d.view!==undefined)render(cur,d.view);
  else if(d.tab){const a=t.closest('.app');$$('[data-tab]',a).forEach(b=>b.classList.toggle('on',b===t));$$('[data-pane]',a).forEach(p=>p.hidden=p.dataset.pane!==d.tab)}
  else if(d.wp!==undefined){scr.dataset.wp=d.wp;sync();persist()}

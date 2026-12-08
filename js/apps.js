@@ -1,13 +1,13 @@
 const fmt = seconds => [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
 // Completa este valor con la URL HTTPS del perfil profesional.
-const instagramUrl = '';
-const instagramProfile = resolveInstagramProfile(instagramUrl);
+const instagramUrl = 'https://www.instagram.com/ia.bcm?dmpr=NDg4OWhydG5nbWFt&';
+export const instagramProfile = resolveInstagramProfile(instagramUrl);
 
 function resolveInstagramProfile(value) {
  try {
   const url = new URL(value);
   return url.protocol === 'https:' && ['instagram.com','www.instagram.com'].includes(url.hostname)
-   ? url.origin + url.pathname : '';
+   ? url.href : '';
  } catch {
   return '';
  }
@@ -19,7 +19,7 @@ export const projects = [
 
 export const additions = {
  instagram: ['Instagram','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".7"/>',()=>`<div class="instagram-profile glass"><p class="instagram-name">Instagram</p><h2>Benjamín Corrales Mira</h2><p class="mu">Perfil profesional</p>${instagramProfile
- ? `<a class="btn instagram-action" href="${instagramProfile}" target="_blank" rel="noopener noreferrer">Abrir perfil en Instagram ↗</a>`
+ ? `<a class="btn instagram-action" href="${instagramProfile.replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer">Abrir perfil en Instagram ↗</a>`
  : '<button class="btn instagram-action" disabled>Abrir perfil en Instagram</button><p class="mu">Enlace del perfil pendiente de configurar.</p>'}</div>`],
  mensajes: ['Mensajes','<path d="M3 5h18v12H9l-5 4v-4H3z"/>',()=>'<h2>Mensajes</h2><p>Los canales de contacto profesional aún no están habilitados.</p><button class="btn pri" data-open="contacto">Ver Contacto</button><button class="btn" data-copy="">Copiar enlace</button>'],
  reloj: ['Reloj','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',()=>'<h2>Reloj</h2><h3>Cronómetro</h3><output data-clock="stopwatch">00:00:00</output><div><button class="btn" data-time="start">Iniciar o pausar</button><button class="btn" data-time="reset">Reiniciar</button></div><h3>Temporizador</h3><label>Minutos <input data-minutes type="number" min="1" max="180" value="5"></label><output data-clock="timer">00:00:00</output><div><button class="btn" data-time="timer">Iniciar</button><button class="btn" data-time="cancel">Cancelar</button></div>'],
