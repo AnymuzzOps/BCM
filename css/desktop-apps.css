@@ -131,9 +131,8 @@
 [data-os="desktop"] #srch input{font-size:var(--desktop-text);padding:var(--desktop-space-md) var(--desktop-space-lg)}
 [data-os="desktop"] #res .row{padding:var(--desktop-space-sm) var(--desktop-space-md);font-size:var(--desktop-text)}
 [data-os="desktop"] #res .row .tl{width:46px;height:46px}
-[data-os="desktop"] .desktop-unlock{font-size:var(--desktop-text);padding:12px 25px}
 [data-os="desktop"] .lock .mu{font-size:var(--desktop-text-nav)}
 [data-os="desktop"] .boot-content{width:min(320px,85vw)}
-[data-os="desktop"] .boot-logo{width:92px;height:92px;font-size:28px}
+[data-os="desktop"] .boot-logo{display:grid;place-items:center;width:92px;height:92px;margin-inline:auto;font-size:28px}
 [data-os="desktop"] :is(.boot-name,.boot-status){font-size:var(--desktop-text-small)}
 [data-os="desktop"] #folder{width:min(360px,90vw);border-radius:var(--desktop-radius-card);padding:var(--desktop-space-xl)}

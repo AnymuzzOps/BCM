@@ -242,6 +242,7 @@ export function createWeather(widget){
  }
  paint();
  return {
+  preload:refresh,
   watch(next,enabled){
    if(next!==root){
     searchVersion++;searchBusy=false;root=next;
