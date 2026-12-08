@@ -21,6 +21,9 @@ function rgb(value){
 function relative(box,root){
  return [box.left-root.left,box.top-root.top,box.width,box.height];
 }
+function animating(element){
+ return element.getAnimations().some(animation=>animation.playState==='running');
+}
 function intersects(a,b){
  return a.bottom>b.top&&a.top<b.bottom&&a.right>b.left&&a.left<b.right;
 }
@@ -48,7 +51,9 @@ export function installGlass(screen){
  const transparency=matchMedia('(prefers-reduced-transparency: reduce)');
  const coarse=matchMedia('(pointer:coarse)');
  const wallpaper=screen.querySelector('.wp');
+ const home=screen.querySelector('.home');
  const app=screen.querySelector('#a-servicios');
+ const panels=[[screen.querySelector('#np'),surfaces.panel],[screen.querySelector('#cc'),surfaces.control]];
  const scroll=app.querySelector('.sc');
  const displays=new Map();
  let background;
@@ -99,12 +104,11 @@ export function installGlass(screen){
  }
  function targets(){
   const classes=screen.classList;
-  if(classes.contains('lk')||classes.contains('lock-motion')||classes.contains('panel-motion')||
+  if(classes.contains('panel-motion'))return panels;
+  if(classes.contains('p-np'))return [panels[0]];
+  if(classes.contains('p-cc'))return [panels[1]];
+  if(classes.contains('lk')||classes.contains('lock-motion')||
      classes.contains('sw-on')||classes.contains('sr-on'))return [];
-  if(classes.contains('p-np')||classes.contains('p-cc')){
-   const notifications=classes.contains('p-np');
-   return [[screen.querySelector(notifications?'#np':'#cc'),notifications?surfaces.panel:surfaces.control]];
-  }
   if(classes.contains('inapp')){
    if(!app.classList.contains('open')||scrolling)return [];
    return [...scroll.querySelectorAll(serviceSelector)].map(element=>[element,surfaces.service]);
@@ -115,46 +119,68 @@ export function installGlass(screen){
   frame=0;
   if(document.hidden||document.body.classList.contains('lite')||motion.matches||transparency.matches||
      document.documentElement.classList.contains('booting')){clear();return}
+  for(const [element,canvas] of displays)if(!screen.contains(element)){
+   canvas.remove();element.classList.remove('optical-glass');displays.delete(element);
+  }
   const root=screen.getBoundingClientRect();
   const section=scroll.getBoundingClientRect();
   const tiles=[];
   for(const [element,material] of targets()){
+   const parent=material===surfaces.service?app:material===surfaces.widget?home:element;
+   const moving=animating(parent)||(parent!==element&&animating(element));
+   if(moving&&displays.has(element))continue;
    const position=element.getBoundingClientRect();
-   if(!position.width||!position.height||!intersects(position,root)||
-      (material===surfaces.service&&!intersects(position,section)))continue;
-   if([element, app.contains(element)?app:null].some(node=>
-     node?.getAnimations().some(animation=>animation.playState==='running'))){
-    clear();return;
+   if(!position.width||!position.height)continue;
+   let box=relative(position,root);
+   if(material===surfaces.panel||material===surfaces.control){
+    // The panel carries its open-position texture throughout the slide.
+    box=[element.offsetLeft,element.offsetTop,position.width,position.height];
+   }else if(material===surfaces.service||material===surfaces.widget){
+    if(material===surfaces.service&&!intersects(position,section))continue;
+    // The surface bitmap is local to its parent, which CSS animates as a unit.
+    const bounds=parent.getBoundingClientRect();
+    const sx=parent.offsetWidth/bounds.width,sy=parent.offsetHeight/bounds.height;
+    if(!Number.isFinite(sx)||!Number.isFinite(sy))continue;
+    box=[(position.left-bounds.left)*sx,(position.top-bounds.top)*sy,position.width*sx,position.height*sy];
+   }else if(moving){
+    // Dock and search animate individually rather than inside the home layer.
+    box=[element.offsetLeft,element.offsetTop,element.offsetWidth,element.offsetHeight];
    }
+   if(material!==surfaces.panel&&material!==surfaces.control&&
+      (box[0]+box[2]<=0||box[0]>=root.width||box[1]+box[3]<=0||box[1]>=root.height))continue;
    const style=getComputedStyle(element);
    const tint=(style.getPropertyValue('--service-dark')||style.getPropertyValue('--weather-tint')).trim();
-   tiles.push({element,material,box:relative(position,root),pressed:press===element,
+   tiles.push({element,material,box,pressed:press===element,
     radii:['TopLeft','TopRight','BottomRight','BottomLeft'].map(side=>parseFloat(style['border'+side+'Radius'])||0),
     tint:rgb(/^#[0-9a-f]{6}$/i.test(tint)?tint:material.color)});
   }
-  if(!tiles.length){clear();return}
+  if(!tiles.length)return
   try{
    if(!renderer)renderer=createRenderer(atlas);
    if(!renderer){unavailable=true;clear();return}
    const first=tiles[0].material;
    if(!scene(root,first===surfaces.service?'service':first===surfaces.panel||first===surfaces.control?'panel':'home')||
-      !pack(tiles,renderer.edge,coarse.matches?.72:1)){clear();return}
+      !pack(tiles,renderer.edge,coarse.matches?.72:1))return
    renderer.draw(tiles,root, light ? {x:light.x-root.left,y:light.y-root.top} : {x:root.width*.24,y:0});
-   const next=new Set(tiles.map(tile=>tile.element));
-   for(const [element,canvas] of displays)if(!next.has(element)){
-    element.classList.remove('optical-glass');canvas.remove();displays.delete(element);
-   }
-   for(const tile of tiles){
-    const {element,x,y,width,height}=tile;
+   // Keep existing tiles mounted until their replacements are ready. During a
+   // transition CSS composites the last good bitmap with its owning surface.
+   for(const {element,x,y,width,height} of tiles){
     let canvas=displays.get(element);
-    if(!canvas){
+    const replace=!canvas||canvas.width!==width||canvas.height!==height;
+    if(replace){
      canvas=document.createElement('canvas');canvas.className='optical-glass-layer';
-     canvas.setAttribute('aria-hidden','true');element.prepend(canvas);displays.set(element,canvas);
+     canvas.setAttribute('aria-hidden','true');
+     canvas.width=width;canvas.height=height;
     }
-    if(canvas.width!==width)canvas.width=width;
-    if(canvas.height!==height)canvas.height=height;
     const ctx=canvas.getContext('2d');
-    ctx.clearRect(0,0,width,height);ctx.drawImage(atlas,x,y,width,height,0,0,width,height);
+    ctx.globalCompositeOperation='copy';
+    ctx.drawImage(atlas,x,y,width,height,0,0,width,height);
+    if(replace){
+     const previous=displays.get(element);
+     if(previous)previous.replaceWith(canvas);
+     else element.prepend(canvas);
+     displays.set(element,canvas);
+    }
     element.classList.add('optical-glass');
    }
   }catch{unavailable=true;clear()}
@@ -176,12 +202,12 @@ export function installGlass(screen){
  sizes.observe(screen);
  for(const element of screen.querySelectorAll('.dock,.home .w,.pan'))sizes.observe(element);
  for(const preference of [motion,transparency,coarse])preference.addEventListener('change',schedule);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else schedule()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  for(const event of ['transitionend','transitioncancel','animationend','animationcancel']){
-  screen.addEventListener(event,e=>{if(e.target.matches(lensSelector+',#a-servicios'))schedule()});
+  screen.addEventListener(event,e=>{if(e.target.matches(lensSelector+',#a-servicios,.home'))schedule()});
  }
  scroll.addEventListener('scroll',()=>{
-  scrolling=true;clear();clearTimeout(idleTimer);
+  scrolling=true;clearTimeout(idleTimer);
   idleTimer=setTimeout(()=>{scrolling=false;schedule()},90);
  },{passive:true});
  screen.addEventListener('pointermove',e=>{

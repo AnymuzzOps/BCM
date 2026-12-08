@@ -1,4 +1,4 @@
-const version = 'bcm-os-v1.1-20';
+const version = 'bcm-os-v1.1-21';
 const base = new URL(self.registration.scope);
 const shell = ['./','./index.html','./css/styles.css','./js/app.js','./js/glass/surfaces.js','./js/glass/renderer.js','./js/glass/shader.js','./js/gestures.js','./js/apps.js','./js/about.js','./js/services.js','./js/world-clock.js','./js/news.js','./js/weather.js','./js/vendor/tz-lookup.js','./js/arcade.js','./js/layout.js','./manifest.webmanifest','./images/bcm-os.svg','./images/bcm-os-192.png','./images/bcm-os-512.png'];
 const wallpapers = ['midnight-horizon','titanium-architecture','dark-prism','eclipse','pearl','aurora'];
