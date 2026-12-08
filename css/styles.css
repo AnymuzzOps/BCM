@@ -422,3 +422,38 @@ body:not(.lite) #weather-widget{background-color:color-mix(in srgb,var(--weather
 .news-card.featured{background-color:#401c27}
 .news-card.featured a{font-size:22px}
 .news-card:focus-within{outline:1px solid #ff9ba9}
+
+.about-profile{display:grid;gap:22px;max-width:660px;margin-inline:auto}
+.about-profile p{color:#d3d4de;margin:0 0 8px}
+.about-profile p:last-child{margin-bottom:0}
+.about-profile h3{margin:0 0 10px;font-size:17px;line-height:1.25}
+.about-profile h4{margin:0 0 4px;font-size:14px}
+.about-hero,.about-panel{border-radius:21px;padding:15px}
+.about-hero{padding:18px;background-color:#151523}
+.about-identity{display:flex;align-items:center;gap:9px;margin-bottom:17px}
+.about-profile .about-identity p{margin:0;font-size:12px;line-height:1.25}
+.about-identity small{display:block;color:#bcc0cf;margin-top:3px}
+.about-monogram{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;border:1px solid #c6c9fa48;background:linear-gradient(150deg,#494664,#232333);font-size:11px;font-weight:750;letter-spacing:.05em;box-shadow:inset 0 1px #fff3}
+.about-profile .about-hero h2{font-size:clamp(25px,5vw,34px);max-width:20ch;margin:0 0 9px}
+.about-profile .about-name{font-weight:650;color:#f5f5f8;margin-bottom:3px}
+.about-profile .about-panel+.about-panel{margin-top:7px}
+.about-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;margin:7px 0 0;padding:0;list-style:none}
+.about-areas li{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 7px;border-radius:10px;background:#c5c5ff10;font-size:12px;line-height:1.3}
+.about-areas svg{width:17px;height:17px;flex:0 0 auto;color:#c7c5f3}
+.about-timeline{list-style:none;margin:0;padding:0 0 0 12px;border-left:1px solid #c5c5f850}
+.about-timeline li{position:relative;margin-bottom:13px}
+.about-timeline li:last-child{margin-bottom:0}
+.about-timeline li::before{content:"";position:absolute;left:-16px;top:5px;width:7px;height:7px;border-radius:50%;background:#c0bdf6}
+.about-profile .about-timeline p{font-size:13px;margin-bottom:3px}
+.about-profile .about-role{color:#eeeefa}
+.about-profile .about-date{color:#b9bad0;font-size:12px}
+.about-profile .about-subheading{margin:12px 0 4px}
+.about-training,.about-values{margin:0;padding:0;list-style:none}
+.about-training li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.about-training span{display:block;color:#c1c2d0;font-size:12px}
+.about-profile blockquote{margin:0 0 10px;color:#f1efff;font-size:15px;line-height:1.45}
+.about-values,.about-actions{display:flex;flex-wrap:wrap;gap:5px}
+.about-values li{padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:#dad9f2;font-size:11px}
+.about-cta{background-color:#151523}
+.about-actions{margin-top:13px}
+.about-profile .about-actions .btn{margin:0;padding:7px 10px;min-height:36px;font-size:12px}

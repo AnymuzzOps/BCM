@@ -1,3 +1,4 @@
+import { aboutView } from './about.js';
 import { createNews, newsView } from './news.js';
 import { createWeather } from './weather.js';
 import { createArcade } from './arcade.js';
@@ -24,12 +25,14 @@ N.noticias='Noticias';K.noticias='actualidad prensa';
 P.noticias='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
 const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
+const linkedin='https://www.linkedin.com/in/benjam%C3%ADn-corrales';
+const whatsapp='https://wa.me/56984643518';
 const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
- ['LinkedIn','https://www.linkedin.com/in/benjam%C3%ADn-corrales','linkedin-mark',
+ ['LinkedIn',linkedin,'linkedin-mark',
   '<path fill="#fff" d="M4 9h3.6v11H4Zm1.8-5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM10 9h3.5v1.5A4 4 0 0 1 17 8.7c3 0 4 1.7 4 4.6V20h-3.6v-6c0-1.5-.5-2.2-1.7-2.2-1.3 0-2.1.9-2.1 2.4V20H10Z"/>'],
  ['Gmail','mailto:benjamincorrales20@gmail.com','gmail-mark',
   '<path fill="#4285f4" d="M2 7.8 5.8 10.6V19H3.2A1.2 1.2 0 0 1 2 17.8Z"/><path fill="#34a853" d="m18.2 10.6 3.8-2.8v10a1.2 1.2 0 0 1-1.2 1.2h-2.6Z"/><path fill="#ea4335" d="M5.8 5.5 12 10.1l6.2-4.6v5.1L12 15.2l-6.2-4.6Z"/><path fill="#fbbc04" d="m18.2 5.5 1.5-1.1A1.45 1.45 0 0 1 22 5.6v2.2l-3.8 2.8Z"/><path fill="#c5221f" d="M2 5.6a1.45 1.45 0 0 1 2.3-1.2l1.5 1.1v5.1L2 7.8Z"/>'],
- ['WhatsApp','https://wa.me/56984643518','whatsapp-mark',
+ ['WhatsApp',whatsapp,'whatsapp-mark',
   '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3.5 20.3l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round"/><path fill="#fff" d="M8.3 7.1c.3-.2.8-.3 1 .1l1 2c.1.3 0 .5-.3.8l-.5.6c.7 1.5 1.9 2.7 3.5 3.3l.6-.8c.2-.3.5-.4.8-.2l2 1c.3.2.2.7 0 1.1-.5 1-1.6 1.4-2.6 1.2-3-.6-6.1-3.5-6.6-6.3-.2-1.1.2-2.2 1.1-2.8Z"/>']
 ].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
 const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
@@ -41,7 +44,7 @@ const V={
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
 <div data-pane="v"><div class="pv" id="pv" tabindex="0" role="region" aria-label="Captura desplazable del proyecto">${SHOTS.length?SHOTS.map(s=>`<img alt="Captura completa de M&amp;R Consultores" width="1895" height="6637" decoding="async" src="${s}">`).join(''):'<div class="shot">Aquí irá una captura real desplazable de myrconsultores.cl. Todavía no hay una cargada.</div>'}</div><a class="btn pri" href="${MR}" target="_blank" rel="noopener">Sitio original ↗</a></div>
 <div data-pane="i" hidden><p>Sitio web corporativo desarrollado para una empresa de asesoría contable, tributaria y laboral, con un diseño profesional, navegación intuitiva y acceso a sus servicios.</p><button class="btn" data-copy="mr">Copiar enlace a este proyecto</button></div>`,
-'sobre-mi':()=>`<div class="av glass">B</div><h2>Benjamín Corrales Mira</h2><p class="mu">Desarrollo web</p><p>${ABOUT}</p>`,
+'sobre-mi':()=>aboutView({whatsapp,linkedin}),
 servicios:()=>`<h2>Servicios</h2><p class="mu">Tipos de sitios web que he desarrollado o que forman parte de mi enfoque de trabajo.</p>${S.map(([t,d])=>`<details class="row"><summary><b>${t}</b></summary><p class="mu">${d}</p></details>`).join('')}`,
 archivos:v=>v==='p'?`<h2>Proyectos</h2><button class="row" data-open="mr">${tile('mr')}<span><b>M&amp;R Consultores.url</b><small>Abrir en BCM OS</small></span></button>`:F[v]?`<h2>${F[v][0]}</h2><pre>${F[v][1]}</pre>`:`<h2>Archivos</h2>${row('p','Proyectos','Carpeta')}${row('perfil','Perfil.txt','Documento')}${row('areas','Áreas de trabajo.txt','Documento')}`,
 ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
