@@ -8,6 +8,7 @@ export function createLayout({grid,dock,home,defaults,icon,contactShortcuts}) {
     saved[area]=saved[area].filter(id=>id!=='calculadora').map(id=>id==='lab'?'proyectos':id==='proyectos'?'instagram':id);
    }
   }
+  if(saved&&!['grid','dock','folder'].some(area=>saved[area].includes('juegos')))saved.grid.push('juegos');
   const ids=saved&&[...saved.grid,...saved.dock,...saved.folder];
   const expected=[...defaults.grid,...defaults.dock];
   if(ids?.length===expected.length&&new Set(ids).size===ids.length&&ids.every(id=>expected.includes(id))){
