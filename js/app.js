@@ -4,6 +4,7 @@ import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
+const WALLPAPERS=['Liquid Titanium','Midnight','Monochrome','Prism','Obsidian','Pearl'];
 const SHOTS=["./images/myr-consultores.webp"];
 const P={proyectos:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
 'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
@@ -15,7 +16,7 @@ const K={mr:'consultores proyecto myr',proyectos:'trabajos web',servicios:'areas
 const G=['mr','sobre-mi','servicios','archivos','ajustes',...Object.keys(additions).filter(id=>id!=='instagram')],D=['instagram','navegador','contacto','proyectos'],APPS=[...G,...D];
 for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
-const tile=id=>id==='mr'?'<i class="glass tl">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
+const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr">M&amp;R</i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
 const S=[['Páginas corporativas','Sitios diseñados para presentar empresas, servicios y canales de contacto de forma clara y profesional.'],['Landing pages','Páginas enfocadas en comunicar una propuesta específica y dirigir la atención hacia una acción concreta.'],['Tiendas online','Espacios pensados para mostrar productos y facilitar procesos de compra digitales.'],['Portafolios profesionales','Sitios creados para mostrar proyectos, identidad y experiencia de una persona o marca.']];
 const ABOUT='Soy Benjamín Corrales Mira, apasionado por el desarrollo web y la creación de soluciones digitales. Mi objetivo es ayudar a negocios y profesionales a construir una presencia online moderna, atractiva y funcional.';
 const F={perfil:['Perfil.txt','Benjamín Corrales Mira\nDesarrollo web\n\n'+ABOUT],areas:['Áreas de trabajo.txt',S.map(s=>s.join('\n')).join('\n\n')]};
@@ -36,7 +37,7 @@ servicios:()=>`<h2>Servicios</h2><p class="mu">Tipos de sitios web que he desarr
 contacto:()=>`<h2>Contacto</h2><p>Canales de contacto disponibles próximamente.</p><button class="btn pri" data-copy="">Copiar enlace de BCM OS</button><button class="btn" data-share>Compartir</button>`,
 navegador:()=>`<form class="bar" data-url><input id="u" inputmode="url" placeholder="Ingresa una dirección" aria-label="Dirección"><button class="btn pri" style="margin:0">Ir</button></form><div id="bw"><h3>Favoritos</h3><button class="row" data-live="${MR}"><span><b>M&amp;R Consultores</b><small>myrconsultores.cl</small></span></button><button class="row" data-open="proyectos"><span><b>Portafolio actual</b><small>Abrir Proyectos en BCM OS</small></span></button></div>`,
 archivos:v=>v==='p'?`<h2>Proyectos</h2><button class="row" data-open="mr">${tile('mr')}<span><b>M&amp;R Consultores.url</b><small>Abrir en BCM OS</small></span></button>`:F[v]?`<h2>${F[v][0]}</h2><pre>${F[v][1]}</pre>`:`<h2>Archivos</h2>${row('p','Proyectos','Carpeta')}${row('perfil','Perfil.txt','Documento')}${row('areas','Áreas de trabajo.txt','Documento')}`,
-ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${[0,1,2,3].map(i=>`<button data-wp="${i}" aria-label="Fondo ${i+1}"></button>`).join('')}</div>
+ajustes:()=>`<h2>Ajustes</h2><p class="mu">Fondo de pantalla</p><div class="sws">${WALLPAPERS.map((name,i)=>`<button data-wp="${i}" aria-label="${name}" title="${name}"></button>`).join('')}</div>
 <button class="row" data-t="lite" aria-pressed="false"><span><b>Modo ligero</b><small>Menos efectos y animaciones</small></span><em class="onoff"></em></button>
 <label class="row"><b>Brillo</b><input type="range" min="30" max="100" data-br aria-label="Brillo"></label>
 <button class="row" data-ver><span><b>Acerca de BCM OS</b><small>Versión 1.1</small></span></button>
@@ -303,13 +304,13 @@ scr.addEventListener('click',e=>{
  if(d.open!==undefined)openApp(d.open,t);else if(d.back!==undefined)render(cur,'');else if(d.view!==undefined)render(cur,d.view);
  else if(d.tab){const a=t.closest('.app');$$('[data-tab]',a).forEach(b=>b.classList.toggle('on',b===t));$$('[data-pane]',a).forEach(p=>p.hidden=p.dataset.pane!==d.tab)}
  else if(d.wp!==undefined){scr.dataset.wp=d.wp;sync();persist()}
- else if(d.t){if(d.t==='wp')scr.dataset.wp=(+scr.dataset.wp+1)%4;else if(d.t==='link')copy(cur||'');else if(d.t==='cine'){ST.cine=!ST.cine;scr.classList.toggle('cinematic',ST.cine)}else ST[d.t]=!ST[d.t];sync();persist()}
+ else if(d.t){if(d.t==='wp')scr.dataset.wp=(+scr.dataset.wp+1)%WALLPAPERS.length;else if(d.t==='link')copy(cur||'');else if(d.t==='cine'){ST.cine=!ST.cine;scr.classList.toggle('cinematic',ST.cine)}else ST[d.t]=!ST[d.t];sync();persist()}
  else if(d.live)live(t.closest('.app').querySelector('#pv,#bw'),d.live);
  else if(d.copy!==undefined)copy(d.copy);else if(d.share!==undefined){navigator.share?navigator.share({title:'BCM OS',url:link('')}).catch(()=>{}):copy('')}
  else if(d.kill)kill(d.kill);
  else if(d.ver!==undefined){ver=(ver||0)+1;if(ver>=5)egg('cine','Descubrimiento: modo cine')}});
 let ver=0;
-scr.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-br]')){ST.br=+t.value;sync();persist()}if(t.id==='q'){const q=norm(t.value.trim());fill(q);if(q==='bcm'){egg('bcm','Descubrimiento: hola, BCM');scr.dataset.wp=(+scr.dataset.wp+1)%4;sync();persist()}}});
+scr.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-br]')){ST.br=+t.value;sync();persist()}if(t.id==='q'){const q=norm(t.value.trim());fill(q);if(q==='bcm'){egg('bcm','Descubrimiento: hola, BCM');scr.dataset.wp=(+scr.dataset.wp+1)%WALLPAPERS.length;sync();persist()}}});
 scr.addEventListener('change',e=>{if(e.target.matches('[data-folder-choice]')&&e.target.value){layout.add(e.target.value);render('ajustes')}});
 scr.addEventListener('submit',e=>{e.preventDefault();if(!e.target.matches('[data-url]'))return;let v=$('#u').value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;try{v=new URL(v).href}catch(x){return say('Dirección no válida')}live($('#bw'),v)});
 addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|TEXTAREA/.test(e.target.tagName);
@@ -334,7 +335,7 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.hardwareCon
 try{
  const saved=JSON.parse(localStorage.getItem('bcm.os.preferences'));
  if(saved){
-  if(Number.isInteger(saved.wp)&&saved.wp>=0&&saved.wp<4)scr.dataset.wp=saved.wp;
+  if(Number.isInteger(saved.wp)&&saved.wp>=0&&saved.wp<WALLPAPERS.length)scr.dataset.wp=saved.wp;
   if(Number.isFinite(saved.br))ST.br=Math.max(30,Math.min(100,saved.br));
   if(typeof saved.lite==='boolean')ST.lite=saved.lite;
   if(Array.isArray(saved.eggs))for(const id of saved.eggs)if(['lock','cine','bcm'].includes(id))eggs.add(id);
