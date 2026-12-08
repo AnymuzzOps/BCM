@@ -41,11 +41,11 @@ try {
  <section class="home" id="home" tabindex="-1" aria-label="Pantalla de inicio">
   <div class="wg">
    <div class="w glass clock-widget"><span id="wd"></span><big id="wt"></big></div>
-   <button id="weather-widget" class="w glass" data-open="clima" aria-label="Abrir Clima">
-    <span data-weather-city>Santiago</span><big data-weather-brief>—</big><span data-weather-widget-label>Ver pronóstico</span><small data-weather-range></small>
-   </button>
+   <div id="weather-widget" class="w glass" role="group" aria-label="Clima · Datos de MET Norway" title="Datos meteorológicos de MET Norway · CC BY 4.0">
+    <span data-weather-city>Santiago</span><big data-weather-brief>—</big><span data-weather-widget-label>Pronóstico</span><small data-weather-range></small>
+   </div>
    <button class="w glass" data-open="mr">Proyecto<big>M&amp;R</big>Abrir app</button>
-   <button class="w glass" data-open="proyectos">Proyectos<big id="project-count"></big>Portafolio profesional</button>
+   <button class="w glass" data-open="store">Proyectos<big id="project-count"></big>Portafolio profesional</button>
   </div>
   <div class="grid" id="grid"></div>
   <button class="btn" id="layout-done" hidden>Listo</button>
@@ -59,7 +59,6 @@ try {
  <div class="scrim" id="scrim"></div>
  <section class="pan glass" id="np" tabindex="-1" aria-label="Notificaciones"><h3 data-panel-handle>Notificaciones</h3><div class="panel-scroll">
   <button class="nt" data-open="mr"><b>M&amp;R Consultores</b><small>Proyecto disponible en la app M&amp;R</small></button>
-  <button class="nt" data-open="contacto"><b>Contacto</b><small>Canales de contacto disponibles próximamente</small></button>
   <div class="nt"><b>BCM OS</b><small>Este portafolio seguirá creciendo con nuevos proyectos.</small></div>
   <div class="nt"><b>Consejo</b><small>Arrastra hacia abajo desde la esquina superior derecha para el Centro de control.</small></div>
   </div><div class="grab" id="g1"></div></section>
@@ -69,7 +68,7 @@ try {
    <button data-t="torch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3h10v5l-3 4v8h-4v-8L7 8zM7 7h10"/></svg>Linterna</button>
    <button data-t="wp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 6-6 4 4 3-3 4 4"/></svg>Fondo</button>
    <button data-t="cine" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M3 15h18"/></svg>Cine</button>
-   <button data-open="proyectos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>Proyectos</button>
+   <button data-open="store"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>Proyectos</button>
    <button data-share><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 12v8h12v-8"/></svg>Compartir</button>
    <button class="wide" data-t="link">Copiar enlace</button>
    <label class="brightness">Brillo<input type="range" min="30" max="100" value="100" data-br aria-label="Brillo"></label>
