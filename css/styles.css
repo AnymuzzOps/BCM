@@ -257,7 +257,8 @@ input[type=range]{width:100%}
 .tl[data-app="sobre-mi"]{--tile-tint:#9a89b6;color:#e8e0f4}
 .tl[data-app="servicios"]{--tile-tint:#b6a07b;color:#f0e5ce}
 .tl[data-app="ajustes"]{--tile-tint:#8c9097;color:#e1e2e6}
-.tl[data-app="mr"]{--tile-tint:#118586;color:#bde4e0}
+.tl[data-app="mr"]{--tile-tint:#118586}
+.tl[data-app="mr"] img{width:76%;height:76%;max-height:none;object-fit:contain;border-radius:0}
 .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:linear-gradient(150deg,#ffffff26,transparent 45%,#0004),linear-gradient(155deg,color-mix(in srgb,var(--tile-tint) 34%,#1c1c1e),#171719 86%)}
 .lite .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:color-mix(in srgb,var(--tile-tint) 20%,#222225)}
 .ic>span,.sb button,.hint,.lock .mu{text-shadow:0 1px 4px #000,0 1px 12px #000b}
