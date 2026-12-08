@@ -1,11 +1,12 @@
 import { createRenderer } from './renderer.js';
 
 const surfaces={
- dock:{depth:17,bend:17,tint:.15,opacity:.66,color:'#11233b'},
- widget:{depth:15,bend:13,tint:.24,opacity:.54,color:'#203150'},
- panel:{depth:23,bend:19,tint:.40,opacity:.38,color:'#132139'},
- service:{depth:15,bend:14,tint:.59,opacity:.61,color:'#213044'},
- button:{depth:8,bend:7,tint:.18,opacity:.54,color:'#182941'},
+ dock:{depth:24,bend:30,blur:.42,saturation:1.08,specular:1,tint:.075,opacity:.43,color:'#1e3045'},
+ widget:{depth:20,bend:23,blur:.48,saturation:1.06,specular:.90,tint:.11,opacity:.39,color:'#25394a'},
+ control:{depth:29,bend:32,blur:.67,saturation:1.07,specular:1,tint:.19,opacity:.32,color:'#182638'},
+ panel:{depth:26,bend:26,blur:.74,saturation:1.04,specular:.87,tint:.22,opacity:.29,color:'#1b293c'},
+ service:{depth:19,bend:22,blur:.58,saturation:1.06,specular:.82,tint:.35,opacity:.47,color:'#213044'},
+ button:{depth:11,bend:12,blur:.39,saturation:1.07,specular:.87,tint:.075,opacity:.39,color:'#203449'},
 };
 const homes=[['.dock',surfaces.dock],['.home .w',surfaces.widget],['.pill',surfaces.button]];
 const serviceSelector='.services-card,.services-feature';
@@ -91,8 +92,8 @@ export function installGlass(screen){
   const stops=pearl?(position==='72%'?pearlLandscapeStops:pearlStops):neutralStops;
   for(const [at,color] of stops)wash.addColorStop(at,color);
   painter.fillStyle=wash;painter.fillRect(0,0,w,h);
-  if(kind==='service'){painter.fillStyle='#0b102ab0';painter.fillRect(0,0,w,h)}
-  if(kind==='panel'){painter.fillStyle='#08101c35';painter.fillRect(0,0,w,h)}
+  if(kind==='service'){painter.fillStyle='#0b102a78';painter.fillRect(0,0,w,h)}
+  if(kind==='panel'){painter.fillStyle='#08101c24';painter.fillRect(0,0,w,h)}
   renderer.backdrop(picture);textureKey=key;
   return true;
  }
@@ -101,7 +102,8 @@ export function installGlass(screen){
   if(classes.contains('lk')||classes.contains('lock-motion')||classes.contains('panel-motion')||
      classes.contains('sw-on')||classes.contains('sr-on'))return [];
   if(classes.contains('p-np')||classes.contains('p-cc')){
-   return [[screen.querySelector(classes.contains('p-np')?'#np':'#cc'),surfaces.panel]];
+   const notifications=classes.contains('p-np');
+   return [[screen.querySelector(notifications?'#np':'#cc'),notifications?surfaces.panel:surfaces.control]];
   }
   if(classes.contains('inapp')){
    if(!app.classList.contains('open')||scrolling)return [];
@@ -135,7 +137,7 @@ export function installGlass(screen){
    if(!renderer)renderer=createRenderer(atlas);
    if(!renderer){unavailable=true;clear();return}
    const first=tiles[0].material;
-   if(!scene(root,first===surfaces.service?'service':first===surfaces.panel?'panel':'home')||
+   if(!scene(root,first===surfaces.service?'service':first===surfaces.panel||first===surfaces.control?'panel':'home')||
       !pack(tiles,renderer.edge,coarse.matches?.72:1)){clear();return}
    renderer.draw(tiles,root, light ? {x:light.x-root.left,y:light.y-root.top} : {x:root.width*.24,y:0});
    const next=new Set(tiles.map(tile=>tile.element));
