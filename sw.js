@@ -1,4 +1,4 @@
-const version = 'bcm-os-v1.1-6';
+const version = 'bcm-os-v1.1-7';
 const base = new URL(self.registration.scope);
 const shell = ['./','./index.html','./css/styles.css','./js/app.js','./js/gestures.js','./js/apps.js','./js/layout.js','./manifest.webmanifest','./images/bcm-os.svg','./images/bcm-os-192.png','./images/bcm-os-512.png'];
 const wallpapers = ['midnight-horizon','titanium-architecture','dark-prism','eclipse','pearl','aurora'];
