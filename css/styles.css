@@ -107,12 +107,11 @@ input[type=range]{width:100%}
 .boot{display:none}
 .booting .boot{
  position:absolute;z-index:90;inset:0;display:grid;place-items:center;
- background:#000;pointer-events:none;
- animation:boot-out .45s 4s ease both
+ background:#000;pointer-events:none
 }
 .boot-content{
  width:min(75%,220px);text-align:center;
- animation:boot-in .65s cubic-bezier(.22,.65,.3,1) both
+ animation:boot-in 1.15s cubic-bezier(.22,.65,.3,1) both
 }
 .boot-logo{
  color:#f5f5f7;font-size:clamp(40px,9vmin,56px);font-weight:650;
@@ -129,17 +128,16 @@ input[type=range]{width:100%}
 .boot-progress::-webkit-progress-value{background:#d1d1d6}
 .boot-progress::-moz-progress-bar{background:#d1d1d6}
 .boot-progress:indeterminate{
- background:#262629 linear-gradient(90deg,transparent,#c4c4ca,transparent) -132px center/65px 100% no-repeat;
- animation:boot-scan 1.15s ease-in-out infinite
+ background:#262629 linear-gradient(#d1d1d6,#d1d1d6) left center/0 100% no-repeat;
+ animation:boot-fill 3s cubic-bezier(.18,.55,.35,1) both
 }
 .boot-progress:indeterminate::-webkit-progress-bar{background:transparent}
 .boot-progress:indeterminate::-moz-progress-bar{background:transparent}
 .boot-status{min-height:1.45em;margin:0;color:#a1a1a6;font-size:12px}
-.booting .boot-ready{animation:boot-dismiss .45s .65s ease both}
+.booting .boot-ready{animation:boot-dismiss .4s ease both}
 @keyframes boot-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes boot-out{to{opacity:0;visibility:hidden}}
 @keyframes boot-dismiss{to{opacity:0;visibility:hidden}}
-@keyframes boot-scan{to{background-position:132px center}}
+@keyframes boot-fill{to{background-size:90% 100%}}
 @media(max-width:600px){.dev{width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}@supports(height:1dvh){.dev{height:100dvh}}.scr{border-radius:0}.isl,.dev::after{display:none}.app{border-radius:36px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 

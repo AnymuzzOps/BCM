@@ -348,16 +348,24 @@ try{
 try{if(sessionStorage.getItem('bcm.unlocked'))scr.classList.remove('lk')}catch{}
 addEventListener('hashchange',fromHash);addEventListener('popstate',fromHash);sync();fromHash();
 if(boot){
- const ready=()=>{
-  $('.boot-progress',boot).value=1;
-  $('.boot-status',boot).textContent='Sistema listo';
-  boot.classList.add('boot-ready');
- };
- boot.addEventListener('animationend',event=>{
-  if(event.target===boot) document.documentElement.classList.remove('booting');
- });
- if(document.readyState==='complete') ready();
- else addEventListener('load',ready,{once:true});
+ const progress=$('.boot-progress',boot);
+ const finish=()=>document.documentElement.classList.remove('booting');
+ if(immediate()) finish();
+ else{
+  const pacing=progress.getAnimations?.().find(animation=>animation.animationName==='boot-fill');
+  const minimum=pacing ? pacing.finished.catch(()=>{}) : new Promise(resolve=>setTimeout(resolve,3000));
+  const loaded=document.readyState==='complete' ? Promise.resolve() :
+   new Promise(resolve=>addEventListener('load',resolve,{once:true}));
+  Promise.all([minimum,loaded]).then(()=>{
+   if(immediate()){finish();return}
+   progress.value=1;
+   $('.boot-status',boot).textContent='Sistema listo';
+   boot.classList.add('boot-ready');
+  });
+  boot.addEventListener('animationend',event=>{
+   if(event.animationName==='boot-dismiss') finish();
+  });
+ }
 }
 })();
 
