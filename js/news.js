@@ -1,5 +1,5 @@
 const feed='https://raw.githubusercontent.com/AnymuzzOps/BCM/bcm-news-data/news.json';
-const key='bcm.news.cache';
+const key='bcm.news.cache.chile';
 const freshness=15*60*1000;
 const date=new Intl.DateTimeFormat('es-CL',{dateStyle:'medium',timeStyle:'short'});
 const today=new Intl.DateTimeFormat('es-CL',{dateStyle:'full'});
@@ -55,7 +55,7 @@ export function createNews(){
   pending=fetch(feed,{cache:force?'reload':'default',signal:AbortSignal.timeout(12000)})
    .then(response=>{if(!response.ok)throw new Error('feed');return response.json()})
    .then(data=>{
-    if(!Array.isArray(data.articles)||!data.articles.length||!Number.isFinite(Date.parse(data.updated)))throw new Error('data');
+    if(data.edition!=='chile'||!Array.isArray(data.articles)||!data.articles.length||!Number.isFinite(Date.parse(data.updated)))throw new Error('data');
     const previous=cached?.updated;cached={...data,saved:Date.now()};failed=false;
     try{localStorage.setItem(key,JSON.stringify(cached))}catch{}
     if(root&&(!shown||previous!==cached.updated)){
