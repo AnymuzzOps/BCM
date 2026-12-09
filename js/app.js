@@ -33,14 +33,17 @@ const instagramIcon='<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx
 const tile=id=>id==='clima'?`<i class="glass tl" data-app="clima">${weatherIcon('partly')}</i>`:appIcon(id)||(id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${instagramIcon}</svg></i>`);
 const linkedin='https://www.linkedin.com/in/benjam%C3%ADn-corrales';
 const whatsapp='https://wa.me/56984643518';
-const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
+const contactLinks=[
  ['LinkedIn',linkedin,'linkedin-mark',
   '<path fill="#fff" d="M4 9h3.6v11H4Zm1.8-5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM10 9h3.5v1.5A4 4 0 0 1 17 8.7c3 0 4 1.7 4 4.6V20h-3.6v-6c0-1.5-.5-2.2-1.7-2.2-1.3 0-2.1.9-2.1 2.4V20H10Z"/>'],
  ['Gmail','mailto:benjamincorrales20@gmail.com','gmail-mark',
   '<path fill="#4285f4" d="M2 7.8 5.8 10.6V19H3.2A1.2 1.2 0 0 1 2 17.8Z"/><path fill="#34a853" d="m18.2 10.6 3.8-2.8v10a1.2 1.2 0 0 1-1.2 1.2h-2.6Z"/><path fill="#ea4335" d="M5.8 5.5 12 10.1l6.2-4.6v5.1L12 15.2l-6.2-4.6Z"/><path fill="#fbbc04" d="m18.2 5.5 1.5-1.1A1.45 1.45 0 0 1 22 5.6v2.2l-3.8 2.8Z"/><path fill="#c5221f" d="M2 5.6a1.45 1.45 0 0 1 2.3-1.2l1.5 1.1v5.1L2 7.8Z"/>'],
  ['WhatsApp',whatsapp,'whatsapp-mark',
   '<path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3.5 20.3l1.2-4.2A8.5 8.5 0 1 1 20.5 11.7Z" fill="none" stroke="#fff" stroke-width="1.65" stroke-linejoin="round"/><path fill="#fff" d="M8.3 7.1c.3-.2.8-.3 1 .1l1 2c.1.3 0 .5-.3.8l-.5.6c.7 1.5 1.9 2.7 3.5 3.3l.6-.8c.2-.3.5-.4.8-.2l2 1c.3.2.2.7 0 1.1-.5 1-1.6 1.4-2.6 1.2-3-.6-6.1-3.5-6.6-6.3-.2-1.1.2-2.2 1.1-2.8Z"/>']
-].map(([name,href,mark,logo])=>`<a class="ic" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i></a>`).join('');
+];
+const contactLink=([name,href,mark,logo],inSearch=false)=>
+ `<a class="${inSearch?'row':'ic'}" href="${href}" aria-label="${name}"${name!=='Gmail'?' target="_blank" rel="noopener noreferrer"':''}><i class="glass tl ${mark}"><svg viewBox="0 0 24 24" aria-hidden="true">${logo}</svg></i>${inSearch?`<b>${name}</b>`:''}</a>`;
+const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+contactLinks.map(link=>contactLink(link)).join('');
 const ST={lite:false,torch:false,br:100},eggs=new Set();let cur=null,rec=[],view={},last=0;
 const V={
 mr:()=>`<div class="url">myrconsultores.cl</div><h2>M&amp;R Consultores</h2><div class="tabs"><button class="on" data-tab="v">Vista</button><button data-tab="i">Información</button></div>
@@ -171,7 +174,13 @@ function switchOpen(){
  cards.scrollLeft=0;scr.classList.add('sw-on');sync();$('#sw').focus({preventScroll:true});
 }
 function pan(id){animatePanel(id)}
-function fill(q){const catalog=adaptive.desktop?APPS:searchableApps;const m=catalog.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
+function fill(q){
+ const catalog=adaptive.desktop?APPS:searchableApps;
+ const apps=catalog.filter(id=>norm(plain(id)+' '+K[id]).includes(q))
+  .map(id=>`<button class="row" data-open="${id}">${tile(id)}<b>${N[id]}</b></button>`);
+ const contacts=adaptive.desktop?contactLinks.filter(([name])=>norm(name).includes(q)).map(link=>contactLink(link,true)):[];
+ $('#res').innerHTML=apps.concat(contacts).join('')||'<p class="mu">Sin resultados</p>';
+}
 function srch(){closeAll();scr.classList.add('sr-on');$('#q').value='';fill('');sync();setTimeout(()=>$('#q').focus(),60)}
 document.addEventListener('visibilitychange',sync);
 /* gestos */
@@ -382,7 +391,7 @@ scr.addEventListener('submit',e=>{
 });
 addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|TEXTAREA/.test(e.target.tagName);
  if(c('lk')){if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();stopLock();settleLock(true,scr.clientHeight)}return}
- if(e.key==='Enter'&&e.target.id==='q'){const b=$('#res [data-open]');if(b)b.click();return}
+ if(e.key==='Enter'&&e.target.id==='q'){const b=$('#res button[data-open],#res a[href]');if(b)b.click();return}
  if(e.key==='Escape'){if(c('sr-on')||c('sw-on')||c('p-np')||c('p-cc')){closeAll();sync();restoreFocus()}else if(cur&&view[cur])render(cur,'');else goHome();return}
  if(adaptive.desktop&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();srch();return}
  if(inp||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
@@ -398,6 +407,7 @@ const adaptive=createAdaptive(scr,{activate:activateWindow,action:windowAction,c
   for(const id of APPS)$('#a-'+id).classList.toggle('open',cur===id);
   scr.classList.toggle('inapp',!!cur);
  }
+ if(scr.classList.contains('sr-on'))fill(norm($('#q').value.trim()));
  sync();
 }});
 const desktopShortcuts='<span class="desktop-dock-apps">'+G.map(id=>

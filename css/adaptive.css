@@ -184,7 +184,7 @@
 }
 [data-os="desktop"] #srch input{border-radius:12px;background:#0509118c}
 [data-os="desktop"] #res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-[data-os="desktop"] #res .row{margin:0}
+[data-os="desktop"] #res .row{margin:0;color:inherit;text-decoration:none}
 [data-os="desktop"] #res .row:hover{background:#a0bdde26}
 [data-os="desktop"] .toast{top:var(--desktop-window-top)}
 [data-os="desktop"] .desktop-menu.optical-glass,
