@@ -52,10 +52,10 @@ try {
  </svg>
 <main class="room"><div class="dev"><div class="scr lk" id="scr" data-wp="0">
  <div class="wp"></div><button class="isl" id="island" aria-label="Actividad del sistema" aria-expanded="false" aria-disabled="true" tabindex="-1"></button>
- <div class="sb"><button id="b1" aria-label="Centro de notificaciones"><span id="clk">--:--</span></button><button id="b2" aria-label="Centro de control">BCM OS<i class="bat"></i></button></div>
+ <div class="sb"><button id="b1" aria-label="Centro de notificaciones"><span data-system-icon="notifications"></span><span id="clk">--:--</span></button><button id="b2" aria-label="Centro de control"><span id="status-weather" aria-hidden="true"></span>BCM OS<span data-system-icon="control"></span><i class="bat"></i></button></div>
  <nav class="desktop-menu glass glass-deep" id="desktop-menu" aria-label="Barra del sistema">
   <div><strong>BCM OS</strong><button type="button" data-system="home">Inicio</button><button type="button" data-system="search">Aplicaciones</button><span id="active-app"></span></div>
-  <div><span id="desktop-date"></span><time id="desktop-time"></time><button type="button" data-open="clima" aria-label="Abrir Clima" id="desktop-weather">—</button><button type="button" data-system="notifications" aria-label="Centro de notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 17.5h13l-1.5-2.6V9a5 5 0 0 0-10 0v5.9ZM10 20a2.2 2.2 0 0 0 4 0M12 4V2.8"/></svg></button><button type="button" data-system="control" aria-label="Centro de control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
+  <div><span id="desktop-date"></span><time id="desktop-time"></time><button type="button" data-open="clima" aria-label="Abrir Clima" id="desktop-weather">—</button><button type="button" data-system="notifications" aria-label="Centro de notificaciones"><span data-system-icon="notifications"></span></button><button type="button" data-system="control" aria-label="Centro de control"><span data-system-icon="control"></span></button></div>
  </nav>
  <button type="button" class="tablet-search glass glass-enhanced" id="tablet-search" data-system="search">Buscar</button>
  <div class="toast glass" id="toast" role="status"></div>
@@ -78,18 +78,18 @@ try {
  <div class="ov" id="srch"><div class="launcher glass-enhanced"><input id="q" placeholder="Buscar aplicaciones" aria-label="Buscar aplicaciones" autocomplete="off"><div id="res"></div></div></div>
  <div class="scrim" id="scrim"></div>
  <section class="pan glass glass-deep" id="np" tabindex="-1" aria-label="Notificaciones"><h3 data-panel-handle>Notificaciones</h3><div class="panel-scroll">
-  <button class="nt" data-open="mr"><b>M&amp;R Consultores</b><small>Proyecto disponible en la app M&amp;R</small></button>
-  <div class="nt"><b>BCM OS</b><small>Este portafolio seguirá creciendo con nuevos proyectos.</small></div>
-  <div class="nt"><b>Consejo</b><small>Arrastra hacia abajo desde la esquina superior derecha para el Centro de control.</small></div>
+  <button class="nt" data-open="mr"><span class="notification-icon" data-system-icon="project"></span><b>M&amp;R Consultores</b><small>Proyecto disponible en la app M&amp;R</small></button>
+  <div class="nt"><span class="notification-icon" data-system-icon="notifications"></span><b>BCM OS</b><small>Este portafolio seguirá creciendo con nuevos proyectos.</small></div>
+  <div class="nt"><span class="notification-icon" data-system-icon="control"></span><b>Consejo</b><small>Arrastra hacia abajo desde la esquina superior derecha para el Centro de control.</small></div>
   </div><div class="grab" id="g1"></div></section>
  <section class="pan glass glass-deep" id="cc" tabindex="-1" aria-label="Centro de control"><h3 data-panel-handle>Centro de control</h3><div class="panel-scroll">
   <div class="cc">
-   <button data-t="lite" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>Modo ligero</button>
-   <button data-t="torch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3h10v5l-3 4v8h-4v-8L7 8zM7 7h10"/></svg>Linterna</button>
-   <button data-t="wp"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 6-6 4 4 3-3 4 4"/></svg>Fondo</button>
-   <button data-t="cine" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M3 15h18"/></svg>Cine</button>
-   <button data-open="store"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>Proyectos</button>
-   <button data-share><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 12v8h12v-8"/></svg>Compartir</button>
+   <button data-t="lite" aria-pressed="false"><span data-system-icon="lite"></span>Modo ligero</button>
+   <button data-t="torch" aria-pressed="false"><span data-system-icon="torch"></span>Linterna</button>
+   <button data-t="wp"><span data-system-icon="wallpaper"></span>Fondo</button>
+   <button data-t="cine" aria-pressed="false"><span data-system-icon="cinema"></span>Cine</button>
+   <button data-open="store"><span data-system-icon="store"></span>Proyectos</button>
+   <button data-share><span data-system-icon="share"></span>Compartir</button>
    <button class="wide" data-t="link">Copiar enlace</button>
    <label class="brightness">Brillo<input type="range" min="30" max="100" value="100" data-br aria-label="Brillo"></label>
   </div>

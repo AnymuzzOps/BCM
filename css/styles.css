@@ -231,7 +231,6 @@ input[type=range]{width:100%}
 .brightness{grid-area:1/4/4/5;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:6px;font-size:11px;border-radius:var(--bcm-radius-control);background:#ffffff12}
 .brightness input{writing-mode:vertical-lr;direction:rtl;width:28px;height:100px;accent-color:silver}
 .nt{position:relative;padding-left:40px;box-shadow:inset 0 1px #fff2}
-.nt::before{content:"";position:absolute;top:14px;left:12px;width:17px;height:17px;border:1px solid #fff6;border-radius:5px;background:linear-gradient(145deg,#ffffff35,transparent)}
 .cinematic::after{content:"";position:absolute;inset:0;z-index:73;pointer-events:none;box-shadow:inset 0 36px #000,inset 0 -32px #000}
 .isl:not([hidden]){pointer-events:auto;color:#fff;text-align:center;box-shadow:inset 0 0 0 1px #fff3;transition:width .45s cubic-bezier(.2,1.35,.4,1),height .45s cubic-bezier(.2,1.35,.4,1),transform .45s cubic-bezier(.2,1.35,.4,1)}
 .isl:not([hidden])::after{content:"";display:inline-block;background:silver;width:5px;height:5px;border-radius:50%}
@@ -270,13 +269,10 @@ input[type=range]{width:100%}
 .instagram-action:disabled{opacity:.65;cursor:default}
 
 /* Selective material tints keep labels, controls and the desktop neutral. */
-.tl[data-app="sobre-mi"]{--tile-tint:#9a89b6;color:#e8e0f4}
-.tl[data-app="servicios"]{--tile-tint:#b6a07b;color:#f0e5ce}
-.tl[data-app="ajustes"]{--tile-tint:#8c9097;color:#e1e2e6}
 .tl[data-app="mr"]{--tile-tint:#118586}
 .tl[data-app="mr"] img{width:76%;height:76%;max-height:none;object-fit:contain;border-radius:0}
-.tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:linear-gradient(150deg,#ffffff26,transparent 45%,#0004),linear-gradient(155deg,color-mix(in srgb,var(--tile-tint) 34%,#1c1c1e),#171719 86%)}
-.lite .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){background:color-mix(in srgb,var(--tile-tint) 20%,#222225)}
+.tl[data-app="mr"]{background:linear-gradient(150deg,#ffffff26,transparent 45%,#0004),linear-gradient(155deg,color-mix(in srgb,var(--tile-tint) 34%,#1c1c1e),#171719 86%)}
+.lite .tl[data-app="mr"]{background:color-mix(in srgb,var(--tile-tint) 20%,#222225)}
 .ic>span,.sb button,.hint,.lock .mu{text-shadow:0 1px 4px #000,0 1px 12px #000b}
 .scr[data-wp="4"] :is(.w,.dock){--glass-tint:#080e2070}
 
@@ -374,7 +370,6 @@ input[type=range]{width:100%}
 }
 
 .linkedin-mark.glass,.lite .linkedin-mark.glass{background:linear-gradient(155deg,#1885c5,#075b95)}
-.tl[data-app="juegos"].glass,.lite .tl[data-app="juegos"].glass{color:#fff;background:linear-gradient(145deg,#684ecb,#412e8a 62%,#2d225e)}
 
 .clock-local{display:grid;justify-items:center;gap:4px;margin:14px 0 18px;padding:16px;border-radius:var(--bcm-radius-widget)}
 .clock-face{position:relative;width:min(58vw,194px);aspect-ratio:1;border-radius:50%;border:1px solid #fff4;background:radial-gradient(circle at 38% 30%,#36363b,#111114 66%);box-shadow:inset 0 1px 4px #fff4,0 12px 24px #0008}
@@ -445,7 +440,6 @@ input[type=range]{width:100%}
 #weather-widget[data-weather-theme="rain"],#weather-widget[data-weather-theme="storm"]{--weather-tint:#4c5e80}
 #weather-widget[data-weather-theme="night"]{--weather-tint:#5a527b}
 body:not(.lite) #weather-widget{--glass-tint:color-mix(in srgb,var(--weather-tint) 22%,#090f1d1c)}
-.tl[data-app="noticias"].glass,.lite .tl[data-app="noticias"].glass{color:white;background:linear-gradient(145deg,#fa646d,#ae1638)}
 @media (orientation:landscape) and (pointer:coarse){
  .home:not(:has(.wg[hidden])){grid-template-columns:minmax(186px,.8fr) minmax(0,1.2fr)}
  .home .clock-widget big{font-size:clamp(20px,7dvh,30px)}
@@ -757,7 +751,7 @@ body:not(.lite) .services-page :is(.services-card,.services-feature){
  --glass-rim:color-mix(in srgb,var(--service) 19%,transparent);
  box-shadow:inset 0 1px #ebf4ff35,inset 0 -1px #d5e9ff18,0 7px 19px #04081244
 }
-body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){
+body:not(.lite) #grid .tl[data-app="mr"]{
  background:linear-gradient(154deg,#ffffff1b,transparent 51%,#ffffff0b),
   color-mix(in srgb,var(--tile-tint) 15%,#0b142465);
  border-color:#e4f1ff27;
@@ -774,7 +768,7 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
  body:not(.lite) .scr[data-wp="4"] :is(.w.glass-enhanced,.dock.glass-deep){
   --glass-tint:#151c28;
  }
- body:not(.lite) #grid .tl:is([data-app="sobre-mi"],[data-app="servicios"],[data-app="ajustes"],[data-app="mr"]){
+ body:not(.lite) #grid .tl[data-app="mr"]{
   background:#202735;
  }
  body:not(.lite) .services-page :is(.services-card,.services-feature){--glass-tint:var(--service-dark)}
@@ -790,3 +784,38 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 @media (prefers-reduced-motion:reduce){
  .boot-verifying .boot-content,.boot-verifying .boot-progress{animation:none}
 }
+
+/* Shared artwork, sized within each existing tile and status surface. */
+.tl.glass.app-art[data-app]{
+ color:var(--app-ink);
+ background:
+  radial-gradient(ellipse at 32% 5%,rgb(255 255 255 / .21),transparent 65%),
+  linear-gradient(150deg,color-mix(in srgb,var(--app-ink) 24%,#202838),#0e1420 85%);
+ border-color:color-mix(in srgb,var(--app-ink) 26%,transparent);
+ box-shadow:inset 0 1px #ffffff55,inset 0 -1px #ffffff12,0 4px 9px #0005
+}
+.app-art[data-app="sobre-mi"]{--app-ink:#bdd3ff}
+.app-art[data-app="servicios"]{--app-ink:#ffda9b}
+.app-art[data-app="ajustes"]{--app-ink:#d1dce9}
+.app-art[data-app="reloj"]{--app-ink:#a8d6f2}
+.app-art[data-app="juegos"]{--app-ink:#d0b0ff}
+.app-art[data-app="store"]{--app-ink:#92e6d8}
+.app-art[data-app="noticias"]{--app-ink:#ffb9af}
+.tl.app-art[data-app] svg{width:69%;height:auto;filter:drop-shadow(0 2px 2px #0006)}
+.app-art .icon-surface{fill:currentColor;fill-opacity:.16}
+.app-art .icon-highlight{stroke:#f5f8ff}
+
+.system-icon{display:block;flex:none}
+[data-system-icon="control"] circle{fill:#26303e}
+.sb [data-system-icon],#status-weather{display:inline-flex;vertical-align:middle;margin-inline:3px}
+#status-weather:empty{display:none}
+.sb .system-icon{width:14px;height:14px}
+.notification-icon{position:absolute;top:14px;left:12px;width:17px;height:17px;color:#d6e6fb}
+.notification-icon .system-icon{width:100%;height:100%}
+.cc button .system-icon,.desktop-menu .system-icon{stroke-width:1.65}
+#desktop-weather{display:inline-flex;align-items:center;gap:5px}
+.weather-icon .weather-sun{stroke:#ffce73}
+.weather-icon .weather-cloud{stroke:#d9e6f2}
+.weather-icon .weather-water{stroke:#8dcfff}
+
+.lite .tl.glass.app-art[data-app]{background-color:#222225;background-image:none;box-shadow:inset 0 1px #fff2}

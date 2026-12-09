@@ -8,10 +8,10 @@ const artwork = {
  noticias: '<rect x="6" y="5" width="17" height="22" rx="3" class="icon-surface"/><path d="M23 12h4v11a4 4 0 0 1-4 4M10 20h9m-9 3h6" opacity=".75"/><rect x="10" y="9" width="9" height="7" rx="1.2" class="icon-highlight"/>',
 };
 
-export function dockIcon(id) {
+export function appIcon(id) {
  const symbol = artwork[id];
  return symbol
-  ? `<i class="glass tl dock-app-art" data-app="${id}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbol}</svg></i>`
+  ? `<i class="glass tl app-art" data-app="${id}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbol}</svg></i>`
   : '';
 }
 
@@ -30,6 +30,22 @@ const weatherArtwork = {
 
 export function weatherIcon(kind) {
  return Object.hasOwn(weatherArtwork, kind)
-  ? `<svg class="desktop-weather-icon" viewBox="0 0 24 24" aria-hidden="true">${weatherArtwork[kind]}</svg>`
+  ? `<svg class="system-icon weather-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${weatherArtwork[kind]}</svg>`
   : '';
+}
+
+const systemArtwork = {
+ notifications:'<path d="M5.5 17.5h13l-1.5-2.6V9a5 5 0 0 0-10 0v5.9ZM10 20a2.2 2.2 0 0 0 4 0M12 4V2.8"/>',
+ control:'<path d="M4 7h3m5 0h8M4 17h8m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>',
+ lite:'<path d="M13.5 2.5 5.5 13H11l-.5 8.5 8-10.5H13Z"/>',
+ torch:'<path d="M7 3h10v5l-3 4v8h-4v-8L7 8zM7 7h10"/>',
+ wallpaper:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 6-6 4 4 3-3 4 4"/>',
+ cinema:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M3 15h18"/>',
+ share:'<path d="M12 15V3m-4 4 4-4 4 4M6 12v8h12v-8"/>',
+ project:'<path d="M3.5 8a2 2 0 0 1 2-2H10l2 2h6.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2ZM4 11h16"/>',
+};
+
+export function systemIcon(id) {
+ const store = id === 'store';
+ return `<svg class="system-icon" viewBox="0 0 ${store?'32 32':'24 24'}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${store?artwork.store:systemArtwork[id]}</svg>`;
 }
