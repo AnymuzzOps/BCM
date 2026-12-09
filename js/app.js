@@ -1,4 +1,4 @@
-import { dockIcon, weatherIcon } from './desktop-icons.js';
+import { appIcon, systemIcon, weatherIcon } from './icons.js';
 import { servicesView, submitServiceQuote } from './services.js';
 import { aboutView } from './about.js';
 import { createNews, newsView } from './news.js';
@@ -21,18 +21,16 @@ if(boot) $('.boot-status',boot).textContent='Preparando el sistema…';
 const scr=$('#scr'),home=$('#home'),dock=$('#dock'),lock=$('#lock'),MR=projects.find(project=>project.app==='mr').url;
 const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclipse','Pearl','Aurora'];
 const SHOTS=["./images/myr-consultores.webp"];
-const P={'sobre-mi':'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',servicios:'<path d="M4 7h16M4 12h16M4 17h10"/>',
-ajustes:'<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'};
 const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',ajustes:'Ajustes'};
 const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
 const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
-for(const [id,[name,icon]] of Object.entries(additions)){N[id]=name;P[id]=icon;K[id]=name}
+for(const [id,[name]] of Object.entries(additions)){N[id]=name;K[id]=name}
 K.store='trabajos web portafolio';
 N.clima='Clima';
 N.noticias='Noticias';K.noticias='actualidad prensa';
-P.noticias='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
-const tile=id=>id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id]}</svg></i>`;
+const instagramIcon='<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".7"/>';
+const tile=id=>appIcon(id)||(id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${instagramIcon}</svg></i>`);
 const linkedin='https://www.linkedin.com/in/benjam%C3%ADn-corrales';
 const whatsapp='https://wa.me/56984643518';
 const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
@@ -61,11 +59,14 @@ ajustes:()=>`<div class="settings-layout"><nav class="settings-sidebar" aria-lab
 <button class="row" id="settings-info" data-ver><span><b>Acerca de BCM OS</b><small>Versión 1.1</small></span></button>
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div><div id="settings-layout" tabindex="-1">${layout.controls()}</div></div></div>`};
-for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
+for(const [id,[,renderApp]] of Object.entries(additions))V[id]=renderApp;
 V.noticias=newsView;V.clima=weatherView;
+for(const slot of $$('[data-system-icon]'))slot.innerHTML=systemIcon(slot.dataset.systemIcon);
 const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'),(kind,temperature)=>{
+ const icon=weatherIcon(kind);
+ $('#status-weather').innerHTML=icon;
  const desktopWeather=$('#desktop-weather');
- desktopWeather.innerHTML=weatherIcon(kind);
+ desktopWeather.innerHTML=icon;
  desktopWeather.append(temperature);
 });
 let clockVisible=false;
@@ -400,7 +401,7 @@ const adaptive=createAdaptive(scr,{activate:activateWindow,action:windowAction,c
  sync();
 }});
 const desktopShortcuts='<span class="desktop-dock-apps">'+G.map(id=>
- `<button class="ic" data-open="${id}" aria-label="${plain(id)}" data-label="${plain(id)}">${dockIcon(id)||tile(id)}</button>`
+ `<button class="ic" data-open="${id}" aria-label="${plain(id)}" data-label="${plain(id)}">${tile(id)}</button>`
 ).join('')+'</span>';
 const layout=createLayout({
  grid:$('#grid'),dock,home,defaults:{grid:G},contactShortcuts:desktopShortcuts+contactShortcuts,
