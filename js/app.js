@@ -26,11 +26,11 @@ const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:
 const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
 for(const [id,[name]] of Object.entries(additions)){N[id]=name;K[id]=name}
 K.store='trabajos web portafolio';
-N.clima='Clima';
+N.clima='Clima';K.clima='tiempo meteorologia pronostico';
 N.noticias='Noticias';K.noticias='actualidad prensa';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
 const instagramIcon='<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".7"/>';
-const tile=id=>appIcon(id)||(id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${instagramIcon}</svg></i>`);
+const tile=id=>id==='clima'?`<i class="glass tl" data-app="clima">${weatherIcon('partly')}</i>`:appIcon(id)||(id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${instagramIcon}</svg></i>`);
 const linkedin='https://www.linkedin.com/in/benjam%C3%ADn-corrales';
 const whatsapp='https://wa.me/56984643518';
 const contactShortcuts=`<button class="ic" data-open="instagram" aria-label="Instagram">${tile('instagram')}</button>`+[
@@ -171,7 +171,7 @@ function switchOpen(){
  cards.scrollLeft=0;scr.classList.add('sw-on');sync();$('#sw').focus({preventScroll:true});
 }
 function pan(id){animatePanel(id)}
-function fill(q){const m=searchableApps.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
+function fill(q){const catalog=adaptive.desktop?APPS:searchableApps;const m=catalog.filter(i=>norm(plain(i)+' '+K[i]).includes(q));$('#res').innerHTML=m.map(i=>`<button class="row" data-open="${i}">${tile(i)}<b>${N[i]}</b></button>`).join('')||'<p class="mu">Sin resultados</p>'}
 function srch(){closeAll();scr.classList.add('sr-on');$('#q').value='';fill('');sync();setTimeout(()=>$('#q').focus(),60)}
 document.addEventListener('visibilitychange',sync);
 /* gestos */
