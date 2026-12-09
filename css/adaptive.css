@@ -255,3 +255,29 @@
 @media(prefers-reduced-transparency:reduce){
  [data-os="desktop"] :is(.desktop-menu,.launcher,.app.open){background:#171a20}
 }
+
+/* Artwork is scoped to the desktop dock, leaving the launcher and home tiles intact. */
+[data-os="desktop"] .dock .dock-app-art{
+ color:var(--dock-ink);
+ background:
+  radial-gradient(ellipse at 32% 5%,rgb(255 255 255 / .21),transparent 65%),
+  linear-gradient(150deg,color-mix(in srgb,var(--dock-ink) 24%,#202838),#0e1420 85%);
+ border-color:color-mix(in srgb,var(--dock-ink) 26%,transparent);
+ box-shadow:inset 0 1px #ffffff55,inset 0 -1px #ffffff12,0 4px 9px #0005
+}
+.dock-app-art[data-app="sobre-mi"]{--dock-ink:#bdd3ff}
+.dock-app-art[data-app="servicios"]{--dock-ink:#ffda9b}
+.dock-app-art[data-app="ajustes"]{--dock-ink:#d1dce9}
+.dock-app-art[data-app="reloj"]{--dock-ink:#a8d6f2}
+.dock-app-art[data-app="juegos"]{--dock-ink:#d0b0ff}
+.dock-app-art[data-app="store"]{--dock-ink:#92e6d8}
+.dock-app-art[data-app="noticias"]{--dock-ink:#ffb9af}
+[data-os="desktop"] .dock .dock-app-art svg{width:69%;filter:drop-shadow(0 2px 2px #0006)}
+.dock-app-art .icon-surface{fill:currentColor;fill-opacity:.16}
+.dock-app-art .icon-highlight{stroke:#f5f8ff}
+
+.desktop-menu svg{stroke-width:1.65;flex:none}
+#desktop-weather{display:inline-flex;align-items:center;gap:5px}
+.desktop-weather-icon .weather-sun{stroke:#ffce73}
+.desktop-weather-icon .weather-cloud{stroke:#d9e6f2}
+.desktop-weather-icon .weather-water{stroke:#8dcfff}
