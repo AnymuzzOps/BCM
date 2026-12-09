@@ -1,3 +1,4 @@
+import { dockIcon, weatherIcon } from './desktop-icons.js';
 import { servicesView, submitServiceQuote } from './services.js';
 import { aboutView } from './about.js';
 import { createNews, newsView } from './news.js';
@@ -62,7 +63,11 @@ ajustes:()=>`<div class="settings-layout"><nav class="settings-sidebar" aria-lab
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div><div id="settings-layout" tabindex="-1">${layout.controls()}</div></div></div>`};
 for(const [id,[,,renderApp]] of Object.entries(additions))V[id]=renderApp;
 V.noticias=newsView;V.clima=weatherView;
-const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'));
+const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'),(kind,temperature)=>{
+ const desktopWeather=$('#desktop-weather');
+ desktopWeather.innerHTML=weatherIcon(kind);
+ desktopWeather.append(temperature);
+});
 let clockVisible=false;
 /* utilidades */
 const island=$('#island');
@@ -395,7 +400,7 @@ const adaptive=createAdaptive(scr,{activate:activateWindow,action:windowAction,c
  sync();
 }});
 const desktopShortcuts='<span class="desktop-dock-apps">'+G.map(id=>
- `<button class="ic" data-open="${id}" aria-label="${plain(id)}" data-label="${plain(id)}">${tile(id)}</button>`
+ `<button class="ic" data-open="${id}" aria-label="${plain(id)}" data-label="${plain(id)}">${dockIcon(id)||tile(id)}</button>`
 ).join('')+'</span>';
 const layout=createLayout({
  grid:$('#grid'),dock,home,defaults:{grid:G},contactShortcuts:desktopShortcuts+contactShortcuts,
@@ -409,7 +414,6 @@ function tick(){const d=new Date(),t=d.toLocaleTimeString('es-CL',{hour:'2-digit
  $('#desktop-date').textContent=d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'});
 }
 tick();setInterval(tick,15000);
-new MutationObserver(()=>{$('#desktop-weather').textContent=$('#weather-brief').textContent}).observe($('#weather-brief'),{childList:true,characterData:true,subtree:true});
 if(matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.hardwareConcurrency||8)<=2)ST.lite=true;
 
 try{

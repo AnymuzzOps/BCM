@@ -19,8 +19,8 @@ const condition=code=>{
  if(c.includes('snow')||c.includes('sleet'))return ['❄','Nieve o aguanieve','snow'];
  if(c.includes('rain'))return ['☂','Lluvia','rain'];
  if(c.endsWith('_night'))return ['☾',c.includes('cloud')?'Nubes durante la noche':'Noche despejada','night'];
- if(c.includes('fog'))return ['≋','Niebla','cloud'];
- if(c.includes('partly'))return ['⛅','Parcialmente nublado','cloud'];
+ if(c.includes('fog'))return ['≋','Niebla','cloud','fog'];
+ if(c.includes('partly'))return ['⛅','Parcialmente nublado','cloud','partly'];
  if(c.includes('cloud'))return ['☁','Nublado','cloud'];
  return ['☀','Despejado','sun'];
 };
@@ -77,7 +77,7 @@ export function weatherView(){
  <footer class="weather-source">Pronóstico de <a href="https://www.met.no/en/free-meteorological-data" target="_blank" rel="noopener">MET Norway</a> · Lugares © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></footer></section>`;
 }
 
-export function createWeather(widget){
+export function createWeather(widget, onCurrentWeather){
  const storage=load(key,{});
  let city=storage.city||startCity, favorites=Array.isArray(storage.favorites)?storage.favorites:[], root, timer, active=false;
  const cached=new Map(Object.entries(load(key+'.data',{})));
@@ -100,8 +100,9 @@ export function createWeather(widget){
  function paint(){
   const data=cached.get(id(city));
   const current=data?.current, ready=complete(data);
-  const [icon,label,theme]=condition(current?.code);
+  const [icon,label,theme,kind=theme]=condition(current?.code);
   widget.dataset.weatherTheme=theme;
+  onCurrentWeather(current?.code ? kind : null, degrees(current?.temp));
   element('[data-weather-city]',widget).textContent=city.name;
   element('[data-weather-brief]',widget).textContent=current?`${icon} ${degrees(current.temp)}`:'—';
   element('[data-weather-widget-label]',widget).textContent=current?label:(error?'Sin conexión':'Ver pronóstico');
