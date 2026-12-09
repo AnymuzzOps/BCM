@@ -79,9 +79,14 @@
 [data-os="mobile"] .home .clock-widget{
  grid-template-columns:minmax(0,1fr);
  align-content:center;
- justify-items:center;
+ justify-items:start;
  row-gap:clamp(2px,.45dvh,4px);
- text-align:center
+ text-align:left
+}
+@media (orientation:landscape) and (pointer:coarse) and (min-height:341px){
+ [data-os="mobile"] .home .clock-widget{padding:9px 12px}
+ /* Keep the same intrinsic row height with Clima’s taller block padding. */
+ [data-os="mobile"] #wt{line-height:calc(1.1em - 4px)}
 }
 [data-os="mobile"] #wt{font-variant-numeric:tabular-nums;font-kerning:none}
 [data-os="desktop"] .home :is(.w,#weather-widget) big{font-size:var(--desktop-widget-value)}
