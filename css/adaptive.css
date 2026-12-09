@@ -75,7 +75,15 @@
 [data-os="desktop"] .home .wg{gap:var(--desktop-widget-gap);margin:0 0 var(--desktop-space-lg)}
 [data-os="desktop"] .home .w{min-height:var(--desktop-widget-height);border-radius:var(--bcm-radius-widget);padding:var(--desktop-space-md);font-size:var(--desktop-text-small)}
 [data-os="desktop"] .home .clock-widget{align-content:center}
-[data-os="mobile"] .home .clock-widget{place-content:center;text-align:center}
+[data-os="mobile"] .home .wg{align-items:stretch}
+[data-os="mobile"] .home .clock-widget{
+ grid-template-columns:minmax(0,1fr);
+ align-content:center;
+ justify-items:center;
+ row-gap:clamp(2px,.45dvh,4px);
+ text-align:center
+}
+[data-os="mobile"] #wt{font-variant-numeric:tabular-nums;font-kerning:none}
 [data-os="desktop"] .home :is(.w,#weather-widget) big{font-size:var(--desktop-widget-value)}
 [data-os="desktop"] .home :is(.w,#weather-widget) small{font-size:var(--desktop-text-small)}
 [data-os="desktop"] #weather-widget{gap:var(--desktop-space-xs)}
