@@ -14,9 +14,55 @@ function resolveInstagramProfile(value) {
  }
 }
 
-export const projects = [
- {app:'mr',name:'M&R Consultores',url:'https://myrconsultores.cl/',summary:'Proyecto web · myrconsultores.cl'},
+const projectCategories = [
+ {id:'commercial', title:'Proyectos comerciales', singular:'comercial', plural:'comerciales'},
+ {id:'demo', title:'Conceptos y demostraciones', singular:'demo', plural:'demos'},
 ];
+
+export const projects = [
+ {
+  category:'commercial', app:'mr', name:'M&R Consultores', url:'https://myrconsultores.cl/',
+  summary:'Proyecto web · myrconsultores.cl',
+  description:'Asesoría contable, tributaria y laboral. Presentación de servicios, navegación y acceso al sitio oficial.',
+  preview:'./images/myr-portada.webp',
+ },
+ {
+  category:'demo', name:'Sushi', url:'https://benjaminacm.github.io/Sushi/',
+  description:'Demostración de diseño y desarrollo web gastronómico. Presenta una carta adaptable de sushi y ceviches, con categorías de productos y un carrito para armar y revisar un pedido.',
+  logo:'./images/sushi-mark.svg',
+  desktop:'./images/sushi-desktop.webp', mobile:'./images/sushi-mobile.webp',
+ },
+];
+
+export function portfolioSummary(){
+ return projectCategories.map(({id,singular,plural})=>{
+  const count=projects.filter(project=>project.category===id).length;
+  return count+' '+(count===1?singular:plural);
+ }).join(' · ');
+}
+
+function commercialProject(project){
+ return `<article class="store"><img src="${project.preview}" alt="Portada de ${project.name}" width="1120" height="526" loading="lazy"><p class="mu">Página web corporativa</p><h3>${project.name}</h3><p>${project.description}</p><button class="btn pri" data-open="${project.app}">Abrir aplicación</button><a class="btn" href="${project.url}" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a></article>`;
+}
+
+function demoProject(project){
+ return `<article class="portfolio-demo glass-enhanced">
+  <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">Demo gastronómica</p></div></header>
+  <p>${project.description}</p>
+  <div class="portfolio-shots">
+   <figure><img src="${project.desktop}" width="1200" height="750" loading="lazy" alt="Portada de Sushi en escritorio"><figcaption>Escritorio</figcaption></figure>
+   <figure><img src="${project.mobile}" width="390" height="664" loading="lazy" alt="Portada de Sushi en móvil"><figcaption>Móvil</figcaption></figure>
+  </div>
+  <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Explorar demo</a>
+ </article>`;
+}
+
+function portfolioView(){
+ return '<h2>Proyectos</h2>'+projectCategories.map(({id,title})=>`<section class="portfolio-category" aria-labelledby="portfolio-${id}">
+  <h3 id="portfolio-${id}">${title}</h3>
+  ${projects.filter(project=>project.category===id).map(id==='commercial'?commercialProject:demoProject).join('')}
+ </section>`).join('');
+}
 
 export const additions = {
  instagram: ['Instagram',()=>`<div class="instagram-profile glass"><p class="instagram-name">Instagram</p><h2>Benjamín Corrales Mira</h2><p class="mu">Perfil profesional</p>${instagramProfile
@@ -24,7 +70,7 @@ export const additions = {
  : '<button class="btn instagram-action" disabled>Abrir perfil en Instagram</button><p class="mu">Enlace del perfil pendiente de configurar.</p>'}</div>`],
  reloj: ['Reloj',()=>`<h2>Reloj</h2>${clockFace()}${worldClock()}`],
  juegos: ['Juegos',arcadeView],
- store: ['Proyectos',()=>'<h2>Proyectos</h2><article class="store"><img src="./images/myr-portada.webp" alt="Portada de M&amp;R Consultores" width="1120" height="526" loading="lazy"><p class="mu">Página web corporativa</p><h3>M&amp;R Consultores</h3><p>Asesoría contable, tributaria y laboral. Presentación de servicios, navegación y acceso al sitio oficial.</p><button class="btn pri" data-open="mr">Abrir aplicación</button><a class="btn" href="https://myrconsultores.cl/" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a></article>'],
+ store: ['Proyectos',portfolioView],
 };
 
 export function createClock() {

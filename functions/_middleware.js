@@ -1,7 +1,7 @@
 import {json, verified} from './lib/turnstile.js';
 
 const bootModule = '/js/turnstile-boot.js';
-const projectImages = ['/images/myr-consultores.webp','/images/myr-portada.webp'];
+const projectImages = ['/images/myr-consultores.webp','/images/myr-portada.webp','/images/sushi-mark.svg','/images/sushi-desktop.webp','/images/sushi-mobile.webp'];
 
 export async function onRequest({env, request, next}) {
  let path;
