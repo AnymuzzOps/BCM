@@ -137,7 +137,24 @@ input[type=range]{width:100%}
 .p-np .scrim,.p-cc .scrim{opacity:1;pointer-events:auto}
 .pan{position:absolute;z-index:55;left:0;right:0;top:0;padding:calc(var(--stp) + 54px) 16px 6px;border-radius:0 0 32px 32px;transform:translateY(-104%);transition:transform .5s cubic-bezier(.2,.9,.2,1);max-height:88%;overflow:auto}
 .p-np #np,.p-cc #cc{transform:none}
-.nt{display:block;width:100%;padding:12px 14px;margin-bottom:8px;border-radius:var(--bcm-radius-card);background:rgba(255,255,255,.08);font-size:13px}.nt b{display:block}.nt small{color:#c4c4c9}
+#np .panel-scroll{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px
+}
+.nt{
+ display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;
+ align-content:start;align-items:start;gap:3px 10px;min-width:0;width:100%;
+ padding:12px 14px;border:1px solid #ffffff12;border-radius:var(--bcm-radius-card);
+ background:rgba(255,255,255,.08);font-size:13px;overflow-wrap:anywhere
+}
+.nt b,.nt small{grid-column:2}
+.nt b{grid-row:1;line-height:1.35}
+.nt small{grid-row:2;color:#c4c4c9;line-height:1.45}
+@media (orientation:portrait) and (pointer:coarse){
+ #np{
+  padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));
+  max-height:min(88%,calc(100% - var(--sbm)))
+ }
+}
 .cc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.cc button{padding:16px 14px;border-radius:20px;background:rgba(255,255,255,.09);font-size:13px;font-weight:600}.cc [aria-pressed=true]{background:#fff;color:#000}
 .grab{height:24px;margin:2px auto 0;width:90px;touch-action:none}.grab::after{content:"";display:block;width:44px;height:5px;margin:10px auto;border-radius:3px;background:rgba(255,255,255,.5)}
 .hb{position:absolute;z-index:65;left:50%;bottom:var(--sbm);width:150px;height:30px;margin-left:-75px;touch-action:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
@@ -230,7 +247,6 @@ input[type=range]{width:100%}
 .cc .wide{grid-column:span 3;min-height:36px}
 .brightness{grid-area:1/4/4/5;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:6px;font-size:11px;border-radius:var(--bcm-radius-control);background:#ffffff12}
 .brightness input{writing-mode:vertical-lr;direction:rtl;width:28px;height:100px;accent-color:silver}
-.nt{position:relative;padding-left:40px;box-shadow:inset 0 1px #fff2}
 .cinematic::after{content:"";position:absolute;inset:0;z-index:73;pointer-events:none;box-shadow:inset 0 36px #000,inset 0 -32px #000}
 .isl:not([hidden]){pointer-events:auto;color:#fff;text-align:center;box-shadow:inset 0 0 0 1px #fff3;transition:width .45s cubic-bezier(.2,1.35,.4,1),height .45s cubic-bezier(.2,1.35,.4,1),transform .45s cubic-bezier(.2,1.35,.4,1)}
 .isl:not([hidden])::after{content:"";display:inline-block;background:silver;width:5px;height:5px;border-radius:50%}
@@ -336,8 +352,8 @@ input[type=range]{width:100%}
   left:var(--land-start);right:var(--land-end);width:auto;max-width:680px;margin-inline:auto;
   max-height:calc(100% - var(--sbm) - 26px);padding:var(--land-top) 14px 3px;
  }
- #np .panel-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .nt{margin:0;padding-top:8px;padding-bottom:8px}
+ #np .panel-scroll{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .nt{padding-block:8px}
  .cc{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(56px,.75fr);gap:6px;margin-bottom:4px}
  .cc button{min-height:50px}
  .cc .wide{grid-column:auto;min-height:50px}
@@ -810,8 +826,8 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 .sb [data-system-icon],#status-weather{display:inline-flex;vertical-align:middle;margin-inline:3px}
 #status-weather:empty{display:none}
 .sb .system-icon{width:14px;height:14px}
-.notification-icon{position:absolute;top:14px;left:12px;width:17px;height:17px;color:#d6e6fb}
-.notification-icon .system-icon{width:100%;height:100%}
+.notification-icon{grid-area:1 / 1 / span 2;display:grid;place-items:center;width:20px;height:20px;color:#d6e6fb}
+.notification-icon .system-icon{width:17px;height:17px}
 .cc button .system-icon,.desktop-menu .system-icon{stroke-width:1.65}
 #desktop-weather{display:inline-flex;align-items:center;gap:5px}
 .weather-icon .weather-sun{stroke:#ffce73}
