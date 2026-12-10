@@ -7,7 +7,7 @@ import { createArcade } from './arcade.js';
 import { updateCities, worldClock, paintClock as repaintClock } from './world-clock.js';
 import { createAdaptive } from './adaptive.js';
 import { createLayout } from './layout.js';
-import { additions, projects, createClock, instagramProfile } from './apps.js';
+import { additions, projects, portfolioSummary, createClock, instagramProfile } from './apps.js';
 import { clamp, elastic, spring, track } from './gestures.js';
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -399,6 +399,7 @@ addEventListener('keydown',e=>{const c=n=>scr.classList.contains(n),inp=/INPUT|T
 let raf=0;addEventListener('pointermove',e=>{if(raf||ST.lite||document.documentElement.dataset.os==='desktop'||e.pointerType!=='mouse'||!matchMedia('(min-width:601px)').matches)return;raf=requestAnimationFrame(()=>{raf=0;const r=scr.getBoundingClientRect();scr.style.setProperty('--mx',(e.clientX-r.left)/r.width*100+'%');scr.style.setProperty('--my',(e.clientY-r.top)/r.height*100+'%')})});
 /* arranque */
 $('#project-count').textContent=projects.length;
+$('#project-summary').textContent=portfolioSummary();
 const adaptive=createAdaptive(scr,{activate:activateWindow,action:windowAction,change(next){
  if(next==='desktop'){
   if(cur)adaptive.open(cur);

@@ -835,3 +835,20 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 .weather-icon .weather-water{stroke:#8dcfff}
 
 .lite .tl.glass.app-art[data-app]{background-color:#222225;background-image:none;box-shadow:inset 0 1px #fff2}
+
+.portfolio-category{margin-block:18px 24px}
+.portfolio-category>h3{margin-bottom:12px}
+.portfolio-demo{max-width:760px;padding:clamp(12px,3vw,22px);border-radius:var(--bcm-radius-card);--glass-tint:#1d1926bb}
+.portfolio-demo header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.portfolio-demo header img{display:block;flex:none;border-radius:10px}
+.portfolio-demo header :is(h3,p){margin:0}
+.portfolio-demo h3{color:#f8eef4}
+.portfolio-shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.32fr);align-items:start;gap:10px;margin-block:12px}
+.portfolio-shots figure{min-width:0;margin:0}
+.portfolio-shots img{display:block;width:100%;height:auto;border-radius:var(--bcm-radius-control)}
+.portfolio-shots figcaption{margin-top:4px;color:var(--mute);font-size:12px}
+.portfolio-demo .btn{margin-bottom:0}
+@media (max-width:480px){
+ .portfolio-shots{grid-template-columns:minmax(0,1fr)}
+ .portfolio-shots figure:last-child{width:min(72%,250px);justify-self:center}
+}
