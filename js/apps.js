@@ -27,10 +27,17 @@ export const projects = [
   preview:'./images/myr-portada.webp',
  },
  {
-  category:'demo', name:'Sushi', url:'https://benjaminacm.github.io/Sushi/',
+  category:'demo', name:'Sushi', label:'Demo gastronómica', url:'https://benjaminacm.github.io/Sushi/',
   description:'Demostración de diseño y desarrollo web gastronómico. Presenta una carta adaptable de sushi y ceviches, con categorías de productos y un carrito para armar y revisar un pedido.',
   logo:'./images/sushi-mark.svg',
   desktop:'./images/sushi-desktop.webp', mobile:'./images/sushi-mobile.webp',
+ },
+ {
+  category:'demo', name:'AURÉA Joyas', label:'Demo de comercio electrónico',
+  url:'https://benjaminacm.github.io/Joyeria/',
+  description:'Demostración de comercio electrónico de joyería con diseño editorial premium. Organiza el catálogo por tipo de pieza y destaca las colecciones dorada y plateada en una experiencia adaptable a escritorio y móvil.',
+  logo:'./images/aurea-mark.svg',
+  desktop:'./images/aurea-desktop.webp', mobile:'./images/aurea-mobile.webp',
  },
 ];
 
@@ -47,11 +54,11 @@ function commercialProject(project){
 
 function demoProject(project){
  return `<article class="portfolio-demo glass-enhanced">
-  <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">Demo gastronómica</p></div></header>
+  <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
   <p>${project.description}</p>
   <div class="portfolio-shots">
-   <figure><img src="${project.desktop}" width="1200" height="750" loading="lazy" alt="Portada de Sushi en escritorio"><figcaption>Escritorio</figcaption></figure>
-   <figure><img src="${project.mobile}" width="390" height="664" loading="lazy" alt="Portada de Sushi en móvil"><figcaption>Móvil</figcaption></figure>
+   <figure><img src="${project.desktop}" width="1200" height="750" loading="lazy" alt="Portada de ${project.name} en escritorio"><figcaption>Escritorio</figcaption></figure>
+   <figure><img src="${project.mobile}" width="390" height="664" loading="lazy" alt="Portada de ${project.name} en móvil"><figcaption>Móvil</figcaption></figure>
   </div>
   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Explorar demo</a>
  </article>`;
