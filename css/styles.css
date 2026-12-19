@@ -852,3 +852,26 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
  .portfolio-shots{grid-template-columns:minmax(0,1fr)}
  .portfolio-shots figure:last-child{width:min(72%,250px);justify-self:center}
 }
+
+.app-art[data-app="idea"]{--app-ink:#ffe0a4}
+
+.idea-page{max-inline-size:42rem;margin-inline:auto}
+.idea-hero{padding:clamp(16px,4vw,32px);border-radius:22px;background:radial-gradient(ellipse at top right,#a77c4033,transparent 72%),#ffffff09}
+.idea-hero>span{color:#ffe0a4;font-size:.83rem;font-weight:650}
+.idea-hero h2{margin-block:.45em .3em}
+.idea-hero p{margin:0;color:#dddde3}
+.idea-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-block:18px}
+.idea-form label{display:grid;gap:6px;font-size:.88rem}
+.idea-form input,.idea-form textarea{inline-size:100%;min-inline-size:0;padding:11px 12px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0e;color:inherit;font:inherit;font-size:16px}
+.idea-form textarea{resize:vertical}
+.idea-form :is(input,textarea,button):focus-visible{outline:2px solid #ffe0a4;outline-offset:2px}
+.idea-wide{grid-column:1/-1}
+.idea-form .idea-status{margin:0;color:#dddde3}
+.idea-form button:disabled{opacity:.65}
+.idea-trap{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+
+.holiday-snow{position:absolute;z-index:73;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.holiday-snow i{position:absolute;inset-block-start:-8px;inset-inline-start:var(--x);inline-size:var(--size);block-size:var(--size);background:#f5f8ff;border-radius:50%;opacity:var(--alpha);animation:holiday-fall var(--speed) var(--delay) linear infinite}
+@keyframes holiday-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),calc(100dvh + 12px),0)}}
+.lite .holiday-snow,.booting .holiday-snow,.boot-verifying .holiday-snow{display:none}
+@media (prefers-reduced-motion:reduce){.holiday-snow{display:none}}

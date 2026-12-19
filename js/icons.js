@@ -1,4 +1,5 @@
 const artwork = {
+ idea: '<path class="icon-surface" d="M12 22v-2c0-1.4-1-2.2-2-3.2a7 7 0 1 1 10 0c-1 1-2 1.8-2 3.2v2Z"/><path class="icon-highlight" d="M12 25h6m-4.5 3h3M15 21v-5m-2-2 2 2 2-2M25 4v6m-3-3h6"/><path d="M5.5 19v4m-2-2h4" opacity=".65"/>',
  'sobre-mi': '<rect x="6" y="4" width="20" height="24" rx="4" class="icon-surface"/><path d="M10 9h12" opacity=".55"/><circle cx="16" cy="15" r="3" class="icon-highlight"/><path d="M10.5 24v-1a5.5 5.5 0 0 1 11 0v1" class="icon-highlight"/>',
  servicios: '<rect x="4.5" y="6" width="23" height="20" rx="4" class="icon-surface"/><path d="M8.5 11h15M16 16h7.5M16 21h5" opacity=".66"/><path d="m9 17 1.5 1.5 3-3M9 22h3" class="icon-highlight"/>',
  ajustes: '<path class="icon-surface" d="m13 4-.7 3.3-2.2 1.3-3.2-1-2.2 3.8 2.5 2.3v2.6l-2.5 2.3 2.2 3.8 3.2-1 2.2 1.3L13 26h4.5l.7-3.3 2.2-1.3 3.2 1 2.2-3.8-2.5-2.3v-2.6l2.5-2.3-2.2-3.8-3.2 1-2.2-1.3-.7-3.3Z" transform="translate(.75 1)"/><circle cx="16" cy="16" r="4.4" class="icon-highlight"/><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"/>',

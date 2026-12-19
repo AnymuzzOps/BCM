@@ -1,3 +1,4 @@
+import { ideaView, submitIdea } from './ideas.js';
 import { appIcon, systemIcon, weatherIcon } from './icons.js';
 import { servicesView, submitServiceQuote } from './services.js';
 import { aboutView } from './about.js';
@@ -23,11 +24,12 @@ const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclip
 const SHOTS=["./images/myr-consultores.webp"];
 const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',ajustes:'Ajustes'};
 const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
+const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias','idea'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
 for(const [id,[name]] of Object.entries(additions)){N[id]=name;K[id]=name}
 K.store='trabajos web portafolio';
 N.clima='Clima';K.clima='tiempo meteorologia pronostico';
 N.noticias='Noticias';K.noticias='actualidad prensa';
+N.idea='Mándame tu idea';K.idea='propuesta proyecto aplicación SaaS';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),plain=id=>N[id].replace('&amp;','&');
 const instagramIcon='<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r=".7"/>';
 const tile=id=>id==='clima'?`<i class="glass tl" data-app="clima">${weatherIcon('partly')}</i>`:appIcon(id)||(id==='mr'?'<i class="glass tl" data-app="mr"><img src="./images/myr-favicon.svg" alt="" width="128" height="128"></i>':`<i class="glass tl${id==='instagram'?' instagram-mark':''}" data-app="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${instagramIcon}</svg></i>`);
@@ -63,7 +65,7 @@ ajustes:()=>`<div class="settings-layout"><nav class="settings-sidebar" aria-lab
 <div class="row"><span><b>Descubrimientos</b><small id="eg">${eggs.size} de 3</small></span></div>
 <div class="row"><span><b>Atajos</b><small>H inicio · R recientes · / buscar · N notificaciones · C control · Esc atrás</small></span></div><div id="settings-layout" tabindex="-1">${layout.controls()}</div></div></div>`};
 for(const [id,[,renderApp]] of Object.entries(additions))V[id]=renderApp;
-V.noticias=newsView;V.clima=weatherView;
+V.noticias=newsView;V.clima=weatherView;V.idea=ideaView;
 for(const slot of $$('[data-system-icon]'))slot.innerHTML=systemIcon(slot.dataset.systemIcon);
 const clock=createClock(),arcade=createArcade(),news=createNews(),weather=createWeather($('#weather-widget'),(kind,temperature)=>{
  const icon=weatherIcon(kind);
@@ -383,6 +385,9 @@ function refreshWorldClock(){
  $('.world-clock select',root)?.focus({preventScroll:true});
 }
 scr.addEventListener('submit',e=>{
+ if(e.target.matches('[data-idea-form]')){
+  e.preventDefault();submitIdea(e.target);return;
+ }
  if(e.target.matches('[data-service-quote]')){
   e.preventDefault();submitServiceQuote(e.target,whatsapp);return;
  }
