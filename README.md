@@ -64,10 +64,12 @@ El HTML de arranque es público. Las funciones protegen los módulos de BCM OS y
 
 ### Recepción de propuestas en Google Sheets
 
-1. Crea una hoja de cálculo privada, abre **Extensiones → Apps Script** y copia el contenido de `scripts/ideas.gs`. La primera propuesta crea una pestaña **Ideas**.
-2. En **Configuración del proyecto → Propiedades del script**, añade `IDEAS_SPREADSHEET_ID` con el ID de la hoja de cálculo y `IDEAS_WEBHOOK_SECRET` con un secreto aleatorio. Conserva la hoja de cálculo y el proyecto con acceso privado.
-3. Despliega Apps Script como **Aplicación web**, ejecutada como el propietario y con acceso **Cualquier usuario**. Autoriza el acceso a la hoja y el envío de correo. La función rechaza solicitudes que carezcan del secreto.
-4. En Cloudflare Pages, configura `IDEAS_APPS_SCRIPT_URL` con la URL de despliegue terminada en `/exec` y `IDEAS_WEBHOOK_SECRET` con el mismo valor como secreto. Conserva la configuración de Turnstile del mismo entorno. Separa la hoja y los secretos de Preview y Production si usas ambos.
-5. Desde el despliegue de prueba, envía una propuesta y comprueba la fila en **Ideas**, el correo de aviso y la confirmación en BCM OS. También puedes confirmar una recepción pendiente con **Enviar mi idea** en el mismo formulario. El servidor reutiliza el identificador del intento mientras se mantengan los mismos datos.
+El Apps Script ya desplegado recibe un POST JSON con `nombre`, `correo`, `idea`, `descripcion` y `secret`. Debe responder con JSON y `success: true` después de guardar la propuesta. El archivo `scripts/ideas.gs` corresponde al despliegue anterior y se conserva como referencia histórica.
 
-La integración utiliza la sesión real de Turnstile, un campo trampa y un límite de tres propuestas por sesión en aproximadamente diez minutos. GitHub Pages sigue mostrando la aplicación y la edición navideña, con el envío deshabilitado. Los envíos dependen de las cuotas de Apps Script y MailApp.
+1. En Cloudflare Pages, configura `IDEAS_WEBHOOK_URL` con la URL del Apps Script terminada en `/exec` y `IDEAS_WEBHOOK_SECRET` como secreto con el valor que espera el script. Conserva las variables de Turnstile existentes.
+2. Crea una base de datos D1, aplica [el esquema](scripts/sql/ideas.sql) y vincúlala al proyecto Pages con el nombre `IDEAS_DB`. Usa una base separada para Preview si quieres hacer pruebas aisladas.
+3. En el despliegue de prueba, verifica que se confirme una propuesta, que aparezca una única fila y que repetir el mismo contenido devuelva la confirmación sin reenviar el webhook.
+
+La aplicación de GitHub Pages envía al endpoint de `ia-bcm.pages.dev`. Su origen permitido es `https://anymuzzops.github.io` y el navegador no envía cookies a Cloudflare en ese flujo. Las solicitudes desde Cloudflare Pages siguen exigiendo la sesión local de Turnstile.
+
+El filtro antispam admite hasta tres propuestas cada diez minutos por IP. D1 guarda huellas autenticadas del remitente y del contenido durante 24 horas para evitar reenvíos, incluidos los concurrentes o con respuesta incierta. Las huellas vencidas se limpian en lotes al procesar nuevos envíos. El formulario conserva los datos si falta una confirmación del Apps Script.
