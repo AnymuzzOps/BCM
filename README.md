@@ -61,3 +61,13 @@ abre una aplicación interna. Las demás enlazan al sitio del proyecto.
 3. Configura el límite de uso de Pages Functions para que el sitio falle de forma cerrada si alcanza la cuota. Comprueba en un despliegue de prueba que `/js/app.js` devuelve 403 en una sesión nueva y se puede cargar tras completar el arranque.
 
 El HTML de arranque es público. Las funciones protegen los módulos de BCM OS y los recursos de las vistas previas del portafolio. La cookie de sesión es propia del host, dura 12 horas y se invalida al rotar el secreto. Si la comprobación falla, la pantalla de bloqueo presenta un reintento. En GitHub Pages, el arranque sigue siendo estático. Las Pages Functions y la verificación solo se ejecutan en Cloudflare Pages. El service worker de Cloudflare conserva la instalación de la PWA y deja las rutas protegidas bajo control del servidor.
+
+### Recepción de propuestas en Google Sheets
+
+1. Crea una hoja de cálculo privada, abre **Extensiones → Apps Script** y copia el contenido de `scripts/ideas.gs`. La primera propuesta crea una pestaña **Ideas**.
+2. En **Configuración del proyecto → Propiedades del script**, añade `IDEAS_SPREADSHEET_ID` con el ID de la hoja de cálculo y `IDEAS_WEBHOOK_SECRET` con un secreto aleatorio. Conserva la hoja de cálculo y el proyecto con acceso privado.
+3. Despliega Apps Script como **Aplicación web**, ejecutada como el propietario y con acceso **Cualquier usuario**. Autoriza el acceso a la hoja y el envío de correo. La función rechaza solicitudes que carezcan del secreto.
+4. En Cloudflare Pages, configura `IDEAS_APPS_SCRIPT_URL` con la URL de despliegue terminada en `/exec` y `IDEAS_WEBHOOK_SECRET` con el mismo valor como secreto. Conserva la configuración de Turnstile del mismo entorno. Separa la hoja y los secretos de Preview y Production si usas ambos.
+5. Desde el despliegue de prueba, envía una propuesta y comprueba la fila en **Ideas**, el correo de aviso y la confirmación en BCM OS. También puedes confirmar una recepción pendiente con **Enviar mi idea** en el mismo formulario. El servidor reutiliza el identificador del intento mientras se mantengan los mismos datos.
+
+La integración utiliza la sesión real de Turnstile, un campo trampa y un límite de tres propuestas por sesión en aproximadamente diez minutos. GitHub Pages sigue mostrando la aplicación y la edición navideña, con el envío deshabilitado. Los envíos dependen de las cuotas de Apps Script y MailApp.
