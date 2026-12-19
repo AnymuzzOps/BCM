@@ -1,7 +1,8 @@
-const attempts = new WeakMap();
+const apiUrl = location.origin === 'https://anymuzzops.github.io'
+ ? 'https://ia-bcm.pages.dev/api/ideas'
+ : new URL('./api/ideas', document.baseURI);
 
 export function ideaView() {
- const supported = document.documentElement.hasAttribute('data-bcm-turnstile');
  return `<section class="idea-page">
   <header class="idea-hero glass glass-enhanced">
    <span>Mándame tu idea</span>
@@ -14,8 +15,8 @@ export function ideaView() {
    <label class="idea-wide">Nombre de la idea<input name="title" required maxlength="120"></label>
    <label class="idea-wide">Describe tu idea<textarea name="description" required rows="5" maxlength="3000"></textarea></label>
    <div class="idea-trap" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
-   <button class="btn pri idea-wide" type="submit"${supported?'':' disabled'}>Enviar mi idea</button>
-   <p class="idea-status idea-wide" role="status">${supported?'Usaré tu correo para responderte.':'El envío está disponible en el despliegue de BCM OS en Cloudflare Pages.'}</p>
+   <button class="btn pri idea-wide" type="submit">Enviar mi idea</button>
+   <p class="idea-status idea-wide" role="status">Usaré tu correo para responderte.</p>
   </form>
  </section>`;
 }
@@ -34,26 +35,21 @@ export async function submitIdea(form) {
    return;
   }
  }
- const payload = JSON.stringify(fields);
- let attempt = attempts.get(form);
- if (attempt?.payload !== payload) {
-  attempt = {payload, id:crypto.randomUUID()};
-  attempts.set(form, attempt);
- }
  button.disabled = true;
  status.textContent = 'Enviando tu idea…';
  try {
-  const response = await fetch(new URL('./api/ideas', document.baseURI), {
+  const response = await fetch(apiUrl, {
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({...fields, id:attempt.id}),
+   body:JSON.stringify(fields),
    signal:AbortSignal.timeout(20000)
   });
   const result = await response.json();
   if (response.ok && result?.received === true) {
    status.textContent = 'Tu idea fue recibida. ¡Gracias por compartirla!';
    if (JSON.stringify(Object.fromEntries(new FormData(form))) === JSON.stringify(original)) form.reset();
-   attempts.delete(form);
+  } else if (response.status === 409) {
+   status.textContent = 'Ya hay un intento con estos datos. Aún no pudimos confirmar la recepción.';
   } else if (response.status === 429) {
    status.textContent = 'Alcanzaste el límite de envíos. Inténtalo en unos minutos.';
   } else if (response.status === 403) {
@@ -61,10 +57,10 @@ export async function submitIdea(form) {
   } else if (response.status === 400) {
    status.textContent = 'Revisa los datos e inténtalo de nuevo.';
   } else {
-   status.textContent = 'No pudimos confirmar la recepción. Inténtalo de nuevo.';
+   status.textContent = 'No pudimos confirmar la recepción. Conserva los datos de tu propuesta.';
   }
  } catch {
-  status.textContent = 'No pudimos confirmar la recepción. Inténtalo de nuevo.';
+  status.textContent = 'No pudimos confirmar la recepción. Conserva los datos de tu propuesta.';
  } finally {
   button.disabled = false;
  }
