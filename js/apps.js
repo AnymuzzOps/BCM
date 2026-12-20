@@ -27,6 +27,13 @@ export const projects = [
   preview:'./images/myr-portada.webp',
  },
  {
+  category:'demo', name:'Saltapark', label:'Demo de desarrollo web · Arriendo de juegos inflables',
+  url:'https://benjaminacm.github.io/Saltapark/',
+  description:'Demostración de una página web para arriendo de juegos inflables, con catálogo interactivo, filtros de búsqueda, paquetes para celebraciones y una experiencia adaptable a computadores y dispositivos móviles.',
+  logo:'./images/saltapark-mark.svg',
+  desktop:'./images/saltapark-desktop.webp', mobile:'./images/saltapark-mobile.webp',
+ },
+ {
   category:'demo', name:'Sushi', label:'Demo gastronómica', url:'https://benjaminacm.github.io/Sushi/',
   description:'Demostración de diseño y desarrollo web gastronómico. Presenta una carta adaptable de sushi y ceviches, con categorías de productos y un carrito para armar y revisar un pedido.',
   logo:'./images/sushi-mark.svg',
