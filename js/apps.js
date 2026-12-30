@@ -85,6 +85,14 @@ export const additions = {
  reloj: ['Reloj',()=>`<h2>Reloj</h2>${clockFace()}${worldClock()}`],
  juegos: ['Juegos',arcadeView],
  store: ['Proyectos',portfolioView],
+ 'creator-studio': ['BCM CREATOR STUDIO VIDEOS',()=>`
+  <section class="creator-access">
+   <h2>BCM CREATOR STUDIO VIDEOS</h2>
+   <p class="mu">Estudio privado de vídeo · Motor local</p>
+   <p>Abre INICIAR.bat en el equipo de producción. Después, entra en el estudio desde este mismo equipo.</p>
+   <a class="btn" href="http://127.0.0.1:18780/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir estudio ↗</a>
+   <p class="mu">Conexión sin comprobar. Si el navegador bloquea el enlace, abre <code>http://127.0.0.1:18780/</code> en otra pestaña. El acceso remoto está desactivado.</p>
+  </section>`],
 };
 
 export function createClock() {

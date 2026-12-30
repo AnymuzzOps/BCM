@@ -875,3 +875,11 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 @keyframes holiday-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),calc(100dvh + 12px),0)}}
 .lite .holiday-snow,.booting .holiday-snow,.boot-verifying .holiday-snow{display:none}
 @media (prefers-reduced-motion:reduce){.holiday-snow{display:none}}
+
+/* Acceso privado al motor independiente */
+.app-art[data-app="creator-studio"]{--app-ink:#d0c3ff}
+.ic[data-open="creator-studio"]>span{font-size:0}
+.ic[data-open="creator-studio"]>span::after{content:"Studio";font-size:12px}
+#a-creator-studio .creator-access{max-width:36rem;margin:auto;line-height:1.55}
+#a-creator-studio .creator-access .btn{display:inline-block;text-decoration:none;margin:.75rem 0}
+#a-creator-studio .creator-access code{user-select:text;overflow-wrap:anywhere}
