@@ -883,3 +883,11 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 #a-creator-studio .creator-access{max-width:36rem;margin:auto;line-height:1.55}
 #a-creator-studio .creator-access .btn{display:inline-block;text-decoration:none;margin:.75rem 0}
 #a-creator-studio .creator-access code{user-select:text;overflow-wrap:anywhere}
+
+/* Acceso local a Agent Studio */
+.app-art[data-app="agent-studio"]{--app-ink:#c4b2ff}
+.ic[data-open="agent-studio"]>span{font-size:0}
+.ic[data-open="agent-studio"]>span::after{content:"Agentes";font-size:12px}
+#a-agent-studio .agent-access{max-width:36rem;margin:auto;line-height:1.55}
+#a-agent-studio .agent-access .btn{display:inline-block;text-decoration:none;margin:.75rem 0}
+#a-agent-studio .agent-access code{user-select:text;overflow-wrap:anywhere}

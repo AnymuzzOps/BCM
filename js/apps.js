@@ -85,6 +85,15 @@ export const additions = {
  reloj: ['Reloj',()=>`<h2>Reloj</h2>${clockFace()}${worldClock()}`],
  juegos: ['Juegos',arcadeView],
  store: ['Proyectos',portfolioView],
+ 'agent-studio': ['BCM AGENT STUDIO',()=>`
+  <section class="agent-access">
+   <h2>BCM Agent Studio</h2>
+   <p class="mu">Agencia digital privada · Nueve agentes</p>
+   <p>Organiza campañas, crea Reels y carruseles y revisa tu calendario. El publicador funciona en simulación.</p>
+   <p>En el equipo de producción abre INICIAR.bat de Creator Studio y entra con tu cuenta local.</p>
+   <a class="btn pri" href="http://127.0.0.1:18780/agents" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Abrir Agent Studio ↗</a>
+   <p class="mu">Conexión sin comprobar. Si el navegador bloquea el enlace, abre <code>http://127.0.0.1:18780/agents</code> en ese equipo. Acceso remoto desactivado.</p>
+  </section>`],
  'creator-studio': ['BCM CREATOR STUDIO VIDEOS',()=>`
   <section class="creator-access">
    <h2>BCM CREATOR STUDIO VIDEOS</h2>

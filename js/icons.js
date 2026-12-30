@@ -1,4 +1,5 @@
 const artwork = {
+ 'agent-studio': '<path d="M16 8V5"/><circle cx="16" cy="4" r="1.6" fill="#8ff7df"/><rect x="4" y="8" width="24" height="19" rx="8" class="icon-surface"/><rect x="7" y="11" width="18" height="12" rx="5" fill="#201842"/><path d="M12 15v3m8-3v3m-6 2q2 2 4 0" stroke="#8ff7df"/><path d="M2 15v5m28-5v5" stroke="#d1baff"/>',
  'creator-studio': '<path class="icon-surface" d="M5 14h22v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z"/><path d="m5 12-1-5 21-4 1 5Z" fill="#98f3d9"/><path d="m9 6 4 4m4-5 4 4" stroke="#5746ac"/><path d="m14 17 6 3.5-6 3.5Z" fill="currentColor"/>',
  idea: '<path class="icon-surface" d="M12 22v-2c0-1.4-1-2.2-2-3.2a7 7 0 1 1 10 0c-1 1-2 1.8-2 3.2v2Z"/><path class="icon-highlight" d="M12 25h6m-4.5 3h3M15 21v-5m-2-2 2 2 2-2M25 4v6m-3-3h6"/><path d="M5.5 19v4m-2-2h4" opacity=".65"/>',
  'sobre-mi': '<rect x="6" y="4" width="20" height="24" rx="4" class="icon-surface"/><path d="M10 9h12" opacity=".55"/><circle cx="16" cy="15" r="3" class="icon-highlight"/><path d="M10.5 24v-1a5.5 5.5 0 0 1 11 0v1" class="icon-highlight"/>',
