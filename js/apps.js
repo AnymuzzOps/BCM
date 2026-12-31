@@ -23,9 +23,8 @@ const projectCategories = [
 export const projects = [
  {
   category:'own', name:'Vitrinea Chile', label:'Activo · En producción',
-  url:'https://vitrineachile.pages.dev/', repository:'https://github.com/AnymuzzOps/Vitrinea',
-  description:'Plataforma digital gratuita que conecta emprendimientos chilenos con potenciales clientes mediante un directorio comercial, postulaciones, moderación administrativa y publicación dinámica.',
-  technologies:'React, TypeScript, Vite, Cloudflare Pages, Workers y D1',
+  url:'https://vitrineachile.pages.dev/#/',
+  description:'Plataforma digital gratuita que conecta emprendimientos chilenos con potenciales clientes, impulsando su visibilidad y el comercio local',
   logo:'./images/vitrinea-brand.webp',
  },
  {
@@ -69,13 +68,13 @@ function commercialProject(project){
 
 function ownProject(project){
  return `<article class="portfolio-card glass-enhanced">
-  <header><img src="${project.logo}" width="72" height="72" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
+  <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
   <p>${project.description}</p>
-  <p class="mu">${project.technologies}</p>
-  <div class="portfolio-actions">
-   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea</a>
-   <a class="btn" href="${project.repository}" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
-  </div>
+  ${project.desktop && project.mobile ? `<div class="portfolio-shots">
+   <figure><img src="${project.desktop}" loading="lazy" alt="Portada de ${project.name} en escritorio"><figcaption>Escritorio</figcaption></figure>
+   <figure><img src="${project.mobile}" loading="lazy" alt="Portada de ${project.name} en móvil"><figcaption>Móvil</figcaption></figure>
+  </div>` : ''}
+  <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea</a>
  </article>`;
 }
 
