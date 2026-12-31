@@ -848,6 +848,8 @@ body:not(.lite) :is(.dock,.home .w):hover{--glass-light:#f3f8ff29}
 .portfolio-shots img{display:block;width:100%;height:auto;border-radius:var(--bcm-radius-control)}
 .portfolio-shots figcaption{margin-top:4px;color:var(--mute);font-size:12px}
 .portfolio-card .btn{margin-bottom:0}
+.vitrinea-shots img{aspect-ratio:1200/750;object-fit:cover;object-position:top}
+.vitrinea-shots figure:last-child img{aspect-ratio:390/664}
 @media (max-width:480px){
  .portfolio-shots{grid-template-columns:minmax(0,1fr)}
  .portfolio-shots figure:last-child{width:min(72%,250px);justify-self:center}

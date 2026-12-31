@@ -26,6 +26,7 @@ export const projects = [
   url:'https://vitrineachile.pages.dev/#/',
   description:'Plataforma digital gratuita que conecta emprendimientos chilenos con potenciales clientes, impulsando su visibilidad y el comercio local',
   logo:'./images/vitrinea-brand.webp',
+  desktop:'./images/vitrinea-desktop.png', mobile:'./images/vitrinea-mobile.png',
  },
  {
   category:'commercial', app:'mr', name:'M&R Consultores', url:'https://myrconsultores.cl/',
@@ -70,10 +71,16 @@ function ownProject(project){
  return `<article class="portfolio-card glass-enhanced">
   <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
   <p>${project.description}</p>
-  ${project.desktop && project.mobile ? `<div class="portfolio-shots">
-   <figure><img src="${project.desktop}" loading="lazy" alt="Portada de ${project.name} en escritorio"><figcaption>Escritorio</figcaption></figure>
-   <figure><img src="${project.mobile}" loading="lazy" alt="Portada de ${project.name} en móvil"><figcaption>Móvil</figcaption></figure>
-  </div>` : ''}
+  <div class="portfolio-shots vitrinea-shots">
+   <figure>
+    <a href="${project.desktop}" target="_blank" rel="noopener noreferrer"><img src="${project.desktop}" width="1905" height="2433" loading="lazy" alt="Ver captura completa de Vitrinea Chile en escritorio"></a>
+    <figcaption>Escritorio</figcaption>
+   </figure>
+   <figure>
+    <a href="${project.mobile}" target="_blank" rel="noopener noreferrer"><img src="${project.mobile}" width="804" height="7352" loading="lazy" alt="Ver captura completa de Vitrinea Chile en móvil"></a>
+    <figcaption>Móvil</figcaption>
+   </figure>
+  </div>
   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea</a>
  </article>`;
 }
