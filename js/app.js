@@ -24,7 +24,8 @@ const WALLPAPERS=['Midnight Horizon','Titanium Architecture','Dark Prism','Eclip
 const SHOTS=["./images/myr-consultores.webp"];
 const N={mr:'M&amp;R','sobre-mi':'Sobre mí',servicios:'Servicios',ajustes:'Ajustes'};
 const K={mr:'consultores proyecto myr',servicios:'areas landing tienda',ajustes:'configuracion fondo brillo',['sobre-mi']:'about benjamin'};
-const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'),'noticias','idea'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
+const hiddenApps=new Set(['creator-studio','agent-studio']);
+const G=['mr','sobre-mi','servicios','ajustes',...Object.keys(additions).filter(id=>id!=='instagram'&&!hiddenApps.has(id)),'noticias','idea'],searchableApps=[...G,'instagram'],APPS=[...searchableApps,'clima'];
 for(const [id,[name]] of Object.entries(additions)){N[id]=name;K[id]=name}
 K.store='trabajos web portafolio';
 N.clima='Clima';K.clima='tiempo meteorologia pronostico';
