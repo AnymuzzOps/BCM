@@ -73,8 +73,8 @@ function ownProject(project){
   <p>${project.description}</p>
   <p class="mu">${project.technologies}</p>
   <div class="portfolio-actions">
-   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea ↗</a>
-   <a class="btn" href="${project.repository}" target="_blank" rel="noopener noreferrer">Ver en GitHub ↗</a>
+   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea</a>
+   <a class="btn" href="${project.repository}" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
   </div>
  </article>`;
 }
