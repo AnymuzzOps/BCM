@@ -15,11 +15,19 @@ function resolveInstagramProfile(value) {
 }
 
 const projectCategories = [
- {id:'commercial', title:'Proyectos comerciales', singular:'comercial', plural:'comerciales'},
- {id:'demo', title:'Conceptos y demostraciones', singular:'demo', plural:'demos'},
+ {id:'own', render:ownProject, title:'Proyectos propios', singular:'propio', plural:'propios'},
+ {id:'commercial', render:commercialProject, title:'Proyectos comerciales', singular:'comercial', plural:'comerciales'},
+ {id:'demo', render:demoProject, title:'Conceptos y demostraciones', singular:'demo', plural:'demos'},
 ];
 
 export const projects = [
+ {
+  category:'own', name:'Vitrinea Chile', label:'Activo · En producción',
+  url:'https://vitrineachile.pages.dev/', repository:'https://github.com/AnymuzzOps/Vitrinea',
+  description:'Plataforma digital gratuita que conecta emprendimientos chilenos con potenciales clientes mediante un directorio comercial, postulaciones, moderación administrativa y publicación dinámica.',
+  technologies:'React, TypeScript, Vite, Cloudflare Pages, Workers y D1',
+  logo:'./images/vitrinea-brand.webp',
+ },
  {
   category:'commercial', app:'mr', name:'M&R Consultores', url:'https://myrconsultores.cl/',
   summary:'Proyecto web · myrconsultores.cl',
@@ -59,8 +67,20 @@ function commercialProject(project){
  return `<article class="store"><img src="${project.preview}" alt="Portada de ${project.name}" width="1120" height="526" loading="lazy"><p class="mu">Página web corporativa</p><h3>${project.name}</h3><p>${project.description}</p><button class="btn pri" data-open="${project.app}">Abrir aplicación</button><a class="btn" href="${project.url}" target="_blank" rel="noopener noreferrer">Sitio oficial ↗</a></article>`;
 }
 
+function ownProject(project){
+ return `<article class="portfolio-card glass-enhanced">
+  <header><img src="${project.logo}" width="72" height="72" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
+  <p>${project.description}</p>
+  <p class="mu">${project.technologies}</p>
+  <div class="portfolio-actions">
+   <a class="btn pri" href="${project.url}" target="_blank" rel="noopener noreferrer">Visitar Vitrinea</a>
+   <a class="btn" href="${project.repository}" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
+  </div>
+ </article>`;
+}
+
 function demoProject(project){
- return `<article class="portfolio-demo glass-enhanced">
+ return `<article class="portfolio-card portfolio-demo glass-enhanced">
   <header><img src="${project.logo}" width="44" height="44" alt=""><div><h3>${project.name}</h3><p class="mu">${project.label}</p></div></header>
   <p>${project.description}</p>
   <div class="portfolio-shots">
@@ -72,9 +92,9 @@ function demoProject(project){
 }
 
 function portfolioView(){
- return '<h2>Proyectos</h2>'+projectCategories.map(({id,title})=>`<section class="portfolio-category" aria-labelledby="portfolio-${id}">
+ return '<h2>Proyectos</h2>'+projectCategories.map(({id,title,render})=>`<section class="portfolio-category" aria-labelledby="portfolio-${id}">
   <h3 id="portfolio-${id}">${title}</h3>
-  ${projects.filter(project=>project.category===id).map(id==='commercial'?commercialProject:demoProject).join('')}
+  ${projects.filter(project=>project.category===id).map(render).join('')}
  </section>`).join('');
 }
 
